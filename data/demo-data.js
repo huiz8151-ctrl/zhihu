@@ -45,11 +45,43 @@ window.demoData = {
       status: "当前问题"
     }
   ],
+  questionCandidates: [
+    {
+      id: "candidate-ai-product",
+      title: "转行做 AI 产品经理，应该先补技术基础还是先做项目？",
+      source: "知乎问题 · 演示候选",
+      keywords: ["AI 产品经理", "转行", "技术基础", "项目"],
+      answerCount: 86,
+      experienceCount: 0,
+      updatedAt: "昨天 18:20",
+      status: "可匹配"
+    },
+    {
+      id: "candidate-llm-study",
+      title: "我每周只有 6 小时，怎么安排大模型入门学习？",
+      source: "知乎问题 · 演示候选",
+      keywords: ["每周", "6 小时", "大模型", "入门", "学习"],
+      answerCount: 64,
+      experienceCount: 0,
+      updatedAt: "周一 10:16",
+      status: "可匹配"
+    },
+    {
+      id: "candidate-rag-project",
+      title: "非计算机专业，进入人工智能行业的第一步是什么？",
+      source: "知乎问题 · 演示候选",
+      keywords: ["非计算机", "人工智能", "入行", "第一步"],
+      answerCount: 112,
+      experienceCount: 0,
+      updatedAt: "周日 14:08",
+      status: "可匹配"
+    }
+  ],
   experiences: [
     { id: "answer-001", questionId: "question-ai-path", type: "answer", source: "zhihu", tag: "高赞回答", title: "基础和项目不应该被排成先后", content: "如果目标是做出东西，基础和项目不应该被排成先后，而应该从第一周就并行。", author: "一位 AI 应用工程师", sourceLabel: "知乎回答 · 学习路线讨论", sourceUrl: "https://www.zhihu.com/", likes: 2400, relevance: 92, stance: "parallel", stanceLabel: "基础与实践并行", addedBy: "system" },
-    { id: "comment-001", questionId: "question-ai-path", type: "comment", source: "zhihu", tag: "关键评论", title: "先做一个小项目，才知道自己缺什么", content: "直接学大模型 API 的反馈很快，但遇到数据和评估问题时，还是会回到机器学习的基本功。", author: "一位算法从业者", sourceLabel: "知乎评论 · 转行经验", sourceUrl: "https://www.zhihu.com/", likes: 1800, relevance: 89, stance: "practice", stanceLabel: "支持实践", addedBy: "system" },
+    { id: "comment-001", questionId: "question-ai-path", type: "comment", source: "zhihu", tag: "精选评论", title: "先做一个小项目，才知道自己缺什么", content: "直接学大模型 API 的反馈很快，但遇到数据和评估问题时，还是会回到机器学习的基本功。", author: "一位算法从业者", sourceLabel: "知乎评论 · 转行经验", sourceUrl: "https://www.zhihu.com/", likes: null, relevance: 89, stance: "practice", stanceLabel: "支持实践", addedBy: "system" },
     { id: "answer-002", questionId: "question-ai-path", type: "answer", source: "zhihu", tag: "高赞回答", title: "把数学当作节点，而不是启动门槛", content: "应用型目标不必等数学全部学完再开始，但进入模型原理阶段后，需要补齐概率、线性代数和优化的基本概念。", author: "一位机器学习研究者", sourceLabel: "知乎回答 · 入门路线", sourceUrl: "https://www.zhihu.com/", likes: 1600, relevance: 86, stance: "support", stanceLabel: "支持基础", addedBy: "system" },
-    { id: "comment-002", questionId: "question-ai-path", type: "comment", source: "zhihu", tag: "关键评论", title: "课程数量不如一个能解释清楚的项目", content: "现在更容易被看见的，不是学过多少课程，而是能否解释一个项目为什么这样设计。", author: "一位产品负责人", sourceLabel: "知乎评论 · AI 产品实践", sourceUrl: "https://www.zhihu.com/", likes: 1200, relevance: 84, stance: "practice", stanceLabel: "支持实践", addedBy: "system" },
+    { id: "comment-002", questionId: "question-ai-path", type: "comment", source: "zhihu", tag: "精选评论", title: "课程数量不如一个能解释清楚的项目", content: "现在更容易被看见的，不是学过多少课程，而是能否解释一个项目为什么这样设计。", author: "一位产品负责人", sourceLabel: "知乎评论 · AI 产品实践", sourceUrl: "https://www.zhihu.com/", likes: null, relevance: 84, stance: "practice", stanceLabel: "支持实践", addedBy: "system" },
     { id: "answer-003", questionId: "question-ai-path", type: "answer", source: "zhihu", tag: "高赞回答", title: "用最小基础快速进入真实反馈", content: "可以先用两周建立 Python、数据处理和模型评估的最小认知，然后用一个 RAG 项目验证理解，不必等完整学完再动手。", author: "一位 AI 产品经理", sourceLabel: "知乎回答 · 非科班转型", sourceUrl: "https://www.zhihu.com/", likes: 986, relevance: 91, stance: "parallel", stanceLabel: "基础与实践并行", addedBy: "system" },
   ]
 };
