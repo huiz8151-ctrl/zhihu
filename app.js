@@ -52,6 +52,7 @@
 
   function renderPath() {
     const target = document.querySelector("#pathMap");
+    if (!target) return;
     target.innerHTML = data.pathNodes.map((node, index) => `
       <article class="path-node ${index > 3 ? "is-muted" : ""}"><div class="node-dot"></div><span class="node-phase">${node.phase}</span><strong>${node.title}</strong><p>${node.desc}</p></article>
     `).join("");
@@ -59,6 +60,7 @@
 
   function renderEvidence() {
     const target = document.querySelector("#evidenceGrid");
+    if (!target) return;
     target.innerHTML = data.evidence.map((item) => `
       <article class="evidence-card"><div class="evidence-top"><span class="evidence-type">${item.type}</span><span class="evidence-likes">♥ ${item.likes}</span></div><blockquote>“${item.quote}”</blockquote><div class="evidence-footer"><small>${item.author}<br />${item.source}</small><a href="https://www.zhihu.com" target="_blank" rel="noreferrer">查看来源 ↗</a></div></article>
     `).join("");
@@ -213,6 +215,7 @@
 
   function bindForms() {
     const questionInput = document.querySelector("#questionInput");
+    if (!questionInput) return;
     document.querySelectorAll(".example-chip").forEach((button) => button.addEventListener("click", () => {
       questionInput.value = button.dataset.question;
       questionInput.focus();

@@ -350,7 +350,11 @@
     setPhase('ready', '角色已就绪');
     await pause(350);
     if (token !== generation) return;
-    await askIntakeOrLaunch(token);
+    if (window.zhituLearning && window.zhituLearning.isActive()) {
+      await window.zhituLearning.startIntake(token);
+    } else {
+      await askIntakeOrLaunch(token);
+    }
   }
   async function continueDiscussion(text, token, everyone = false) {
     document.querySelectorAll('[data-intake], [data-goal], [data-reevaluate]').forEach((button) => { button.disabled = true; });
@@ -516,4 +520,14 @@
 
   });
   updateFollowUI();
+
+  /* 暴露给学习模式编排器（learning-mode.js）：用于在资料卡填完后启动讨论 */
+  window.zhituHome = {
+    launchFirstRound,
+    askIntakeOrLaunch,
+    askGoal,
+    conclude,
+    getEngine: () => engine,
+    reset
+  };
 })();

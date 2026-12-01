@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="kanshan-stage.css?v=0306" />
     <link rel="stylesheet" href="agent-console.css?v=0306" />
     <link rel="stylesheet" href="chat-messages.css?v=0310" />
+    <link rel="stylesheet" href="knowledge-learning.css?v=0310" />
+    <link rel="stylesheet" href="learning-mode.css?v=0401" />
   </head>
   <body>
     <div class="app-shell app-shell--sidebar">
@@ -55,6 +57,23 @@
               <div class="vanish-fog"></div>
             </div>
             <div class="discussion-layout" id="discussionLayout">
+              <aside class="learning-path-panel" id="learningPathPanel" aria-label="学习路径画布" hidden>
+                <header class="lp-head">
+                  <div><span class="lp-eyebrow">LEARNING PATH</span><strong>学习路径</strong></div>
+                  <div class="lp-head-actions"><button class="lp-btn is-accent" id="lpSaveBtn" type="button">存为图谱</button></div>
+                </header>
+                <div class="lp-status" id="lpStatus">等待开始讨论…</div>
+                <div class="lp-canvas" id="lpCanvas">
+                  <div class="lp-graph" id="lpGraph"></div>
+                  <div class="lp-empty" id="lpEmpty">讨论开始后，这里会实时生成学习路径</div>
+                </div>
+                <div class="lp-toolbar">
+                  <button class="lp-btn" id="lpAddNode" type="button">＋ 节点</button>
+                  <button class="lp-btn" id="lpZoomOut" type="button" aria-label="缩小">−</button>
+                  <button class="lp-btn" id="lpZoomIn" type="button" aria-label="放大">＋</button>
+                  <button class="lp-btn" id="lpFit" type="button">适应</button>
+                </div>
+              </aside>
               <div class="conversation-column">
                 <div class="role-strip" id="roleStrip" aria-label="参与讨论的角色" hidden></div>
                 <section class="agent-ranking" id="agentRanking" role="dialog" aria-modal="false" aria-labelledby="agentRankingTitle" hidden></section>
@@ -66,6 +85,10 @@
                 <div class="chat-scroll" id="chatScroll" tabindex="0" aria-label="讨论消息" hidden><div class="chat-messages" id="chatMessages" role="log" aria-label="讨论记录" aria-live="off"></div></div>
                 <button class="jump-latest" id="jumpLatest" type="button" hidden>有新消息 · 回到底部 ↓</button>
                 <div class="composer-area" id="composerArea">
+                  <div class="mode-switch" id="modeSwitch" role="group" aria-label="讨论模式">
+                    <button class="mode-option is-active" type="button" data-mode="daily">日常模式</button>
+                    <button class="mode-option" type="button" data-mode="learning">学习模式</button>
+                  </div>
                   <div class="kanshan-trio" id="kanshanTrio" aria-label="三只刘看山关注背景经验帖"></div>
                   <div class="mention-options" id="mentionOptions" aria-label="选择追问角色" hidden></div>
                   <form class="discussion-composer" id="discussionForm">
@@ -90,11 +113,24 @@
             </div>
           </section>
 
-          <section class="view section-pad" data-view="knowledge" id="knowledge">
-            <div class="section-heading"><div><span class="section-index">02 / KNOWLEDGE</span><h2>先把问题说清楚，再看见一条可走的路</h2></div><p>不需要写得很专业。越接近真实困惑，结果越有用。</p></div>
-            <div class="question-layout"><form class="question-card" id="questionForm"><label for="questionInput">你的问题</label><textarea id="questionInput" rows="3" placeholder="例如：零基础想进入 AI 行业，应该先学机器学习还是直接学大模型？">零基础想进入 AI 行业，应该先学机器学习还是直接学大模型？</textarea><div class="example-row" aria-label="问题示例"><button type="button" class="example-chip" data-question="转行做 AI 产品经理，我应该先补技术基础还是先做项目？">转行做 AI 产品经理</button><button type="button" class="example-chip" data-question="我每周只有 6 小时，怎么安排大模型入门学习？">每周只有 6 小时</button><button type="button" class="example-chip" data-question="非计算机专业，进入人工智能行业的第一步是什么？">非科班入行</button></div><div class="form-divider"></div><div class="form-row"><div class="field-group"><label for="levelSelect">当前基础</label><select id="levelSelect"><option>零基础</option><option>有编程基础</option><option>已经从业</option></select></div><div class="field-group"><label for="timeSelect">每周投入</label><select id="timeSelect"><option>6 小时以内</option><option>6—12 小时</option><option>12 小时以上</option></select></div></div><div class="field-group goal-field"><label>你更想得到什么结果？</label><div class="goal-options" role="group" aria-label="学习目标"><button type="button" class="goal-option is-selected">建立完整认知</button><button type="button" class="goal-option">做出第一个项目</button><button type="button" class="goal-option">准备转行或面试</button></div></div><button class="primary-button full-button" type="submit">生成我的路径 <span>→</span></button></form><aside class="aside-note"><div class="note-pin">NOTE / 01</div><h3>路径不是标准答案。</h3><p>我们会把“应该怎么学”与“别人怎么走过来”放在一起。你会看到推荐，也会看到分歧。</p><div class="mini-quote"><span>“</span><p>我不想再收藏一堆内容，却不知道下一步该做什么。</p></div></aside></div>
-            <div class="path-summary"><div class="summary-copy"><span class="label-muted">CURRENT JUDGEMENT</span><h3>先补基础，再用项目验证理解</h3><p>你的目标是建立完整认知。建议不要在“机器学习”和“大模型”之间二选一，而是用最小基础快速进入实践。</p></div><div class="summary-stats"><div><strong>8—10</strong><span>周完成第一轮</span></div><div><strong>6</strong><span>个关键节点</span></div><div><strong>3</strong><span>次项目验证</span></div></div></div><div class="path-map" id="pathMap"></div>
-            <div class="section-heading subsection-heading"><div><span class="section-index">EVIDENCE / VOICES</span><h2>路径旁边，放着真实经验</h2></div><p>不是把高赞内容堆给你，而是提炼它们对当前选择的支持与限制。</p></div><div class="evidence-grid" id="evidenceGrid"></div>
+          <section class="view" data-view="knowledge" id="knowledge">
+            <div class="kg-warehouse" id="kgWarehouse">
+              <div class="kg-wh-head">
+                <div class="kg-wh-title"><span class="section-index">02 / KNOWLEDGE</span><h1>我的学习图谱</h1><p>每次智囊团讨论都会生成一张学习图谱，独立保存。点击卡片进入可自由拖拽的画布。</p></div>
+                <div class="kg-wh-tools"><input class="kg-search" id="kgSearch" type="search" placeholder="搜索项目或来源问题…" /><button class="kg-btn" id="kgImportBtn" type="button">导入 JSON</button><button class="kg-btn kg-btn-primary" id="kgNewBtn" type="button">＋ 新建图谱</button></div>
+              </div>
+              <div class="kg-wh-grid" id="kgWhGrid"></div>
+            </div>
+
+            <div class="kg-canvas" id="kgCanvas" hidden>
+              <div class="kg-canvas-bg" aria-hidden="true"></div>
+              <div class="kg-graph" id="kgGraph"></div>
+              <div class="kg-list" id="kgList" style="display:none"></div>
+              <div class="kg-float kg-float-head"><button class="kg-btn kg-btn-ghost small" id="kgBackBtn" type="button">← 返回仓库</button><div class="kg-head-info"><strong id="kgTitle">—</strong><span id="kgMeta"></span></div></div>
+              <div class="kg-float kg-float-actions"><div class="kg-seg"><button type="button" data-seg="graph" class="is-active">图谱</button><button type="button" data-seg="list">列表</button></div><button class="kg-btn kg-btn-primary" id="kgAddBtn" type="button">＋ 节点</button><button class="kg-btn" id="kgExportBtn" type="button">导出</button></div>
+              <div class="kg-float kg-float-zoom"><button class="kg-btn" id="kgZoomOut" type="button" aria-label="缩小">−</button><button class="kg-btn" id="kgZoomIn" type="button" aria-label="放大">＋</button><button class="kg-btn" id="kgFit" type="button">适应</button></div>
+              <div class="kg-float kg-float-legend" id="kgLegend"></div>
+            </div>
           </section>
 
 
@@ -119,9 +155,12 @@
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <aside class="kg-detail" id="kgDetail" aria-hidden="true"><div class="kg-detail-head"><strong>节点详情</strong><button type="button" id="kgDetailClose" aria-label="关闭">×</button></div><div class="kg-detail-body" id="kgDetailBody"></div></aside>
+    <div class="kg-overlay" id="kgOverlay" aria-hidden="true"><div class="kg-modal" id="kgModal"></div></div>
+    <input type="file" id="kgImportFile" accept="application/json,.json" hidden />
     <div class="modal-backdrop" id="evidenceModal" aria-hidden="true"><div class="evidence-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><span class="section-index">MANUAL EVIDENCE</span><h2 id="modalTitle">添加一条经验</h2></div><button class="modal-close" id="closeEvidenceModal" type="button" aria-label="关闭">×</button></div><p class="modal-intro">把你认为值得讨论的观点补充进当前问题的经验池。</p><form id="evidenceForm"><div class="modal-field"><label for="manualContent">内容</label><textarea id="manualContent" rows="4" placeholder="例如：我建议先做一个小项目，再根据遇到的问题补齐基础。" required></textarea></div><div class="modal-form-row"><div class="modal-field"><label for="manualType">内容类型</label><select id="manualType"><option value="manual">个人经验</option><option value="comment">评论</option><option value="answer">回答</option></select></div><div class="modal-field"><label for="manualStance">观点方向</label><select id="manualStance"><option value="support">支持基础</option><option value="practice">支持实践</option><option value="parallel">基础与实践并行</option><option value="neutral">中立观察</option></select></div></div><div class="modal-field"><label for="manualSource">来源链接 <small>可选</small></label><input id="manualSource" type="url" placeholder="https://www.zhihu.com/..." /></div><div class="modal-footer"><button class="secondary-button" id="cancelEvidence" type="button">取消</button><button class="primary-button" type="submit">保存到当前问题 <span>→</span></button></div></form></div></div>
     <div class="ac-scrim" id="agentConsoleScrim" hidden></div>
     <aside class="ac-drawer" id="agentConsoleDrawer" role="dialog" aria-modal="false" aria-labelledby="acDrawerTitle" hidden></aside>
-    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="app.js?v=0306"></script><script src="agent-ranking.js?v=0306"></script><script src="multi-agent-engine.js?v=0306"></script><script src="kanshan-stage.js?v=0306"></script><script src="answer-card.js?v=0310"></script><script src="home.js?v=0310"></script><script src="agent-console.js?v=0306"></script><script src="perspective-tunnel.js?v=0306"></script>
+    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="app.js?v=0306"></script><script src="agent-ranking.js?v=0306"></script><script src="multi-agent-engine.js?v=0306"></script><script src="kanshan-stage.js?v=0306"></script><script src="answer-card.js?v=0310"></script><script src="home.js?v=0310"></script><script src="agent-console.js?v=0306"></script><script src="perspective-tunnel.js?v=0306"></script><script src="knowledge-data.js?v=0310"></script><script src="knowledge-learning.js?v=0310"></script><script src="learning-path.js?v=0401"></script><script src="learning-mode.js?v=0401"></script>
   </body>
 </html>
