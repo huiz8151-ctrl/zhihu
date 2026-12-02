@@ -76,6 +76,7 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await page.locator('.kanshan-spawn-actor').count(), 0);
     assert.equal(await page.locator('.is-stage-expanded').count(), 0);
     assert.equal(await page.locator('#sourceBoard').isVisible(), false);
+    await page.waitForSelector('[data-intake]');
     assert.ok(await page.locator('[data-intake]').count() > 0);
     assert.deepEqual(errors, []);
     console.log('PASS: non-reduced summon, ready hint, hover scale/glow, two correct role claims and lists, animations, all dismiss methods, source independence, start docking/intake, two desktop viewports, no runtime errors.');

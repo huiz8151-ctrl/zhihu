@@ -2,9 +2,7 @@
   const data = window.demoData;
   const toast = document.querySelector("#toast");
   const sidebar = document.querySelector("#sidebar");
-  const appShell = document.querySelector(".app-shell--sidebar");
   const workspaceMain = document.querySelector("#workspaceMain");
-  const sidebarToggle = document.querySelector("#toggleSidebar");
   const pageTitle = document.querySelector("#pageTitle");
   const viewNames = { home: "主页", knowledge: "知识学习", ranking: "我的问题" };
   let toastTimer;
@@ -25,30 +23,15 @@
     sidebar.classList.remove("is-open");
     if (updateHash) window.history.replaceState(null, "", `#${nextName}`);
     workspaceMain?.scrollTo({ top: 0, behavior: "smooth" });
+    window.dispatchEvent(new CustomEvent('zhitu:view', { detail: nextName }));
   }
+  window.zhituShowView = showView;
 
   document.querySelectorAll("[data-nav]").forEach((item) => item.addEventListener("click", () => showView(item.dataset.nav)));
   document.querySelectorAll("[data-jump]").forEach((item) => item.addEventListener("click", () => showView(item.dataset.jump)));
   document.querySelector("#openMenu").addEventListener("click", () => sidebar.classList.add("is-open"));
   document.querySelector("#closeMenu").addEventListener("click", () => sidebar.classList.remove("is-open"));
 
-  function setSidebarCollapsed(collapsed, persist = true) {
-    if (!appShell || !sidebarToggle) return;
-    appShell.classList.toggle("is-sidebar-collapsed", collapsed);
-    sidebarToggle.textContent = collapsed ? "›" : "‹";
-    sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-    sidebarToggle.setAttribute("aria-label", collapsed ? "展开侧栏" : "收起侧栏");
-    if (persist) {
-      try { window.localStorage.setItem("zhitu-sidebar-collapsed", String(collapsed)); } catch (error) { /* demo can continue without persistence */ }
-    }
-  }
-
-  if (sidebarToggle) {
-    let collapsed = false;
-    try { collapsed = window.localStorage.getItem("zhitu-sidebar-collapsed") === "true"; } catch (error) { /* demo can continue without persistence */ }
-    setSidebarCollapsed(collapsed, false);
-    sidebarToggle.addEventListener("click", () => setSidebarCollapsed(!appShell.classList.contains("is-sidebar-collapsed")));
-  }
 
   function renderPath() {
     const target = document.querySelector("#pathMap");

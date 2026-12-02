@@ -4,9 +4,11 @@ window.createAnswerCard = (form, input) => {
   card.hidden = true;
   form.prepend(card);
   let selected = '';
+  let prompt = null;
   const originalPlaceholder = input.placeholder;
   const originalRows = input.rows;
   function clear() {
+    prompt = null;
     selected = '';
     card.hidden = true;
     card.replaceChildren();
@@ -17,6 +19,7 @@ window.createAnswerCard = (form, input) => {
   }
   function show(question, choices, kind, step) {
     clear();
+    prompt = { question, choices, kind, step };
     const caption = document.createElement('span');
     caption.className = 'answer-step';
     caption.textContent = step;
@@ -27,7 +30,7 @@ window.createAnswerCard = (form, input) => {
     list.className = 'answer-options';
     list.setAttribute('role', 'radiogroup');
     list.setAttribute('aria-labelledby', 'answerQuestion');
-    choices.forEach((text, index) => {
+    choices.filter((text) => String(text).trim() !== '跳过').forEach((text, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer-option';
@@ -63,5 +66,8 @@ window.createAnswerCard = (form, input) => {
     input.rows = 1;
     document.querySelector('#mentionRole').disabled = true;
   }
-  return { show, clear, value: () => input.value.trim() || selected };
+  return { show, clear, value: () => input.value.trim() || selected,
+    snapshot: () => prompt && ({ ...prompt, selected }),
+    restore: (p) => { if (p) { show(p.question, p.choices, p.kind, p.step); [...card.querySelectorAll('button')].find(b => b.dataset[p.kind] === p.selected)?.click(); } }
+  };
 };
