@@ -417,6 +417,7 @@
   async function submit(text, everyone = false) {
     if (busy || !text.trim()) return;
     text = text.trim();
+    window.dispatchEvent(new CustomEvent('zhitu:chat-submit', { detail: { text } }));
     const token = generation;
     answerCard.clear();
     input.value = '';
@@ -441,6 +442,7 @@
     } finally { if (token === generation) setBusy(false); }
   }
   function reset() {
+    window.dispatchEvent(new CustomEvent('zhitu:before-reset'));
     answerCard.clear();
     kanshanStage.cancel();
     ranking.close(true);
@@ -463,6 +465,7 @@
     setBusy(false);
     updateFollowUI();
     input.focus();
+    window.dispatchEvent(new CustomEvent('zhitu:after-reset'));
   }
   $('#discussionForm').addEventListener('submit', (event) => { event.preventDefault(); submit(answerCard.value()); });
   input.addEventListener('keydown', (event) => {
@@ -521,8 +524,61 @@
   });
   updateFollowUI();
 
-  /* 暴露给学习模式编排器（learning-mode.js）：用于在资料卡填完后启动讨论 */
+  function snapshot() {
+    return JSON.parse(JSON.stringify({ phase, busy, roles, sources, currentSource, latestSource,
+      following, manuallyClosed, panelIntroduced, pending, sourceTab, goal, question,
+      cited: [...cited], engine: engine.state, html: messages.innerHTML,
+      prompt: answerCard.snapshot(), draft: input.value,
+      boardOpen: !board.hidden, learning: window.zhituLearning?.snapshot() }));
+  }
+  async function restore(s) {
+    reset();
+    const token = generation;
+    Object.assign(engine.state, s.engine);
+    roles = engine.state.council?.roles || s.roles || [];
+    sources = engine.state.council?.sources || s.sources || [];
+    currentSource = s.currentSource; latestSource = s.latestSource;
+    following = s.following; manuallyClosed = s.manuallyClosed;
+    panelIntroduced = s.panelIntroduced; pending = s.pending || 0;
+    sourceTab = s.sourceTab || 'current'; goal = s.goal || ''; question = s.question || '';
+    (s.cited || []).forEach(id => cited.add(id));
+    messages.append(window.zhituHistoryStore.safeMessages(s.html));
+    messages.querySelectorAll('[data-typing]').forEach(n => n.dataset.typing = 'false');
+    window.zhituLearning?.restore(s.learning);
+    $('#welcomeScreen').hidden = true; $('#starterQuestions').hidden = true;
+    $('#discussionActions').hidden = false; chat.hidden = false;
+    $('#roleStrip').hidden = !roles.length; $('#mentionRole').hidden = !roles.length;
+    $('#showSources').hidden = !cited.size;
+    renderRoles(); updateFollowUI();
+    if (s.boardOpen && currentSource) { openBoard(); renderSource(); }
+    setPhase(s.phase, s.busy ? '已恢复 · 可继续讨论' : '已恢复讨论');
+    answerCard.restore(s.prompt); input.value = s.draft || ''; setBusy(false);
+    if (!s.prompt && ['intake', 'waiting'].includes(s.phase)) {
+      const p = s.phase === 'intake' ? engine.state.intakeQueue[0] : engine.getHostGapPrompt();
+      if (p) {
+        const body = messages.querySelector('.is-host:last-child .message-body');
+        if (body && s.busy) body.textContent = p.text;
+        answerCard.show(p.text, p.choices, s.phase === 'intake' ? 'intake' : 'goal', s.phase === 'intake' ? '继续了解基本情况' : '补充一个关键条件');
+      }
+    }
+    scrollToLatest(true);
+    if (['preparing', 'awaiting-start', 'ready'].includes(s.phase)) {
+      if (!roles.length) { reset(); window.zhituLearning?.setMode(s.learning?.mode); await submit(question || s.question); return; }
+      setBusy(true);
+      try {
+        if (window.zhituLearning?.isActive()) {
+          messages.querySelectorAll('.profile-card').forEach(n => n.remove());
+          await window.zhituLearning.startIntake(token);
+        } else await askIntakeOrLaunch(token);
+      } finally { if (token === generation) setBusy(false); }
+    } else if (s.busy && s.phase === 'discussing') {
+      setPhase('complete', '上次发言已中断 · 可补充条件继续');
+      addMessage('host', '已恢复上次讨论。离开时未完成的发言已停止，你可以补充条件继续讨论。');
+    }
+  }
+  /* 暴露给学习模式编排器和聊天记录。 */
   window.zhituHome = {
+    snapshot, restore,
     launchFirstRound,
     askIntakeOrLaunch,
     askGoal,

@@ -243,10 +243,11 @@
             tk.oy += tk.vy * dt * 8.2;
 
             const disp = Math.min(1, Math.hypot(tk.ox, tk.oy) / 34);
+            const lrn = document.getElementById('home')?.dataset.mode === 'learning';
             if (tk.tier === 0) {
-              ctx.fillStyle = disp > 0.25 ? `rgba(23, 114, 246, ${(0.92 - disp * 0.25).toFixed(2)})` : '#14181f';
+              ctx.fillStyle = disp > 0.25 ? `rgba(${lrn ? '132, 118, 222' : '23, 114, 246'}, ${(0.92 - disp * 0.25).toFixed(2)})` : '#14181f';
             } else if (tk.tier === 1) {
-              ctx.fillStyle = disp > 0.25 ? '#2878e8' : '#2d3948';
+              ctx.fillStyle = disp > 0.25 ? (lrn ? '#9488e4' : '#2878e8') : '#2d3948';
             } else {
               ctx.fillStyle = `rgba(76, 92, 112, ${(0.86 - disp * 0.35).toFixed(2)})`;
             }

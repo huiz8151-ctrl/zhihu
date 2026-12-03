@@ -133,7 +133,14 @@
   /* 模式切换 */
   function applyMode() {
     modeSwitch.querySelectorAll('.mode-option').forEach(function (b) { b.classList.toggle('is-active', b.dataset.mode === mode); });
+    var homeEl = document.getElementById('home');
+    if (homeEl) homeEl.dataset.mode = mode;
   }
+  /* 拨块按下时轻微拉伸，松开后弹性拨过去 */
+  modeSwitch.addEventListener('pointerdown', function () { if (!modeLocked) modeSwitch.classList.add('is-pressing'); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {
+    modeSwitch.addEventListener(t, function () { modeSwitch.classList.remove('is-pressing'); });
+  });
   modeSwitch.addEventListener('click', function (e) {
     if (modeLocked) return;
     var b = e.target.closest('.mode-option');
@@ -303,9 +310,18 @@
 
   /* ---------- 对外暴露（home.js 桥接用） ---------- */
   function isActive() { return mode === 'learning'; }
-  function setMode(m) { mode = m; }
+  function setMode(m) { mode = m === 'learning' ? 'learning' : 'daily'; applyMode(); }
 
   window.zhituLearning = {
+    snapshot: function () { return { mode: mode, topic: TOPIC, lastGoal: lastGoal, nodes: path.getNodes(), locked: modeLocked }; },
+    restore: function (s) {
+      setMode(s?.mode);
+      TOPIC = s?.topic || null; lastGoal = s?.lastGoal || null;
+      modeLocked = !!s?.locked; modeSwitch.classList.toggle('is-locked', modeLocked);
+      path.setNodes(s?.nodes || []);
+      panel.hidden = mode !== 'learning' || !modeLocked;
+      path.setStatus(modeLocked ? '已恢复学习路径，可继续编辑' : '等待开始讨论…');
+    },
     isActive: isActive,
     getMode: function () { return mode; },
     setMode: setMode,

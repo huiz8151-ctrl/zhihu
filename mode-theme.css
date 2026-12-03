@@ -1,0 +1,55 @@
+/* ===== 模式主题：居中拨块切换 + 学习模式紫色主题（仅作用于 #home，不影响左侧导航） ===== */
+
+/* 拨块式模式切换：居中 + 滑块 */
+#home .mode-switch {
+  position: relative; display: flex; width: max-content;
+  margin: 0 auto 12px; gap: 0; isolation: isolate;
+  transition: background .35s ease, border-color .35s ease;
+}
+#home .mode-switch .mode-option {
+  position: relative; z-index: 1; min-width: 92px;
+  background: transparent !important; box-shadow: none !important;
+  transition: color .35s ease;
+}
+#home .mode-switch .mode-thumb {
+  position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px;
+  width: calc(50% - 3px); border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 4px rgba(15,136,235,.22), 0 0 0 1px rgba(15,136,235,.08);
+  transform: translateX(0);
+  transition: transform .42s cubic-bezier(.34, 1.45, .5, 1), box-shadow .35s ease, width .2s ease;
+}
+#home .mode-switch.is-pressing .mode-thumb { width: calc(50% + 6px); }
+#home[data-mode="learning"] .mode-switch .mode-thumb { transform: translateX(100%); }
+#home[data-mode="learning"] .mode-switch.is-pressing .mode-thumb { transform: translateX(calc(100% - 9px)); }
+#home .mode-switch .mode-option.is-active { color: #0f88eb; }
+
+/* 颜色过渡（快速渐变） */
+#home .perspective-eyebrow,
+#home .live-feedback,
+#home .discussion-composer,
+#home .send-question,
+#home .starter-questions button { transition: color .35s ease, background .35s ease, border-color .35s ease, box-shadow .35s ease, transform .15s; }
+
+/* ---- 学习模式：紫色 ---- */
+#home[data-mode="learning"] .mode-switch { background: #f4f3fb; border-color: #e4e1f5; }
+#home[data-mode="learning"] .mode-switch .mode-option.is-active { color: #8a7de0; }
+#home[data-mode="learning"] .mode-switch .mode-thumb { box-shadow: 0 1px 6px rgba(138,125,224,.28), 0 0 0 1px rgba(138,125,224,.10); }
+#home[data-mode="learning"] .perspective-eyebrow,
+#home[data-mode="learning"] .live-feedback { color: #8a7de0; }
+#home[data-mode="learning"][data-phase="idle"] .discussion-composer:focus-within {
+  border-color: #8a7de0; box-shadow: 0 24px 60px rgba(138, 125, 224, 0.16);
+}
+#home[data-mode="learning"][data-phase="idle"] .send-question:hover { background: #8a7de0; }
+#home[data-mode="learning"][data-phase="idle"] .starter-questions button:hover {
+  color: #8a7de0; border-color: rgba(138, 125, 224, 0.45); background: #f2f0fb;
+}
+#home[data-mode="learning"] button:focus-visible,
+#home[data-mode="learning"] textarea:focus-visible { outline-color: #8a7de0; }
+
+/* 飞行帖子：生成时打上 is-purple，已在飞行的保持原色 */
+.post-tile.is-purple::after {
+  border-color: rgba(138, 125, 224, 0.92);
+  box-shadow: 0 0 24px 4px rgba(138, 125, 224, 0.28), inset 0 0 14px rgba(138, 125, 224, 0.12);
+}
+.post-tile.is-purple .post-tag { background: rgba(138, 125, 224, 0.12); color: #8a7de0; }
+.post-tile.tone-blue.is-purple { background: #f2f0fb; color: #2a2360; border-color: rgba(138, 125, 224, 0.26); box-shadow: 0 8px 24px rgba(138, 125, 224, 0.08); }

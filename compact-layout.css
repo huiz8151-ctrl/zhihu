@@ -1,0 +1,52 @@
+/* ===== 紧凑布局：低顶栏 + 紧凑输入框 + 紧凑角色卡 ===== */
+
+/* 1. 顶部导航栏降低高度（桌面端） */
+:root { --topbar-height: 52px; }
+.topbar--workspace .breadcrumb { font-size: 12px; }
+.topbar--workspace .discussion-actions button,
+.topbar--workspace .topbar-actions button { padding-top: 4px; padding-bottom: 4px; }
+
+/* 2. 讨论中的输入卡片：两行输入，只保留 placeholder 提示 */
+#home:not([data-phase="idle"]) .discussion-composer { padding: 10px 14px 9px; }
+#home:not([data-phase="idle"]) .discussion-composer textarea {
+  min-height: 48px; height: 48px; max-height: 96px; line-height: 1.7;
+}
+#home:not([data-phase="idle"]) .composer-bottom { margin-top: 2px; }
+#home:not([data-phase="idle"]) #composerHint { visibility: hidden; }
+.answer-custom-hint { display: none !important; }
+
+/* 3. 角色卡更矮；未展开时不显示「当前建议…」 */
+#home:not([data-phase="idle"]) .role-chip {
+  min-height: 0; padding: 7px 10px; gap: 8px; align-items: center;
+}
+#home:not([data-phase="idle"]) .role-chip .role-avatar--kanshan { width: 34px; height: 40px; padding: 2px; }
+#home:not([data-phase="idle"]) .role-chip .role-description { margin-top: 3px; line-height: 1.5; }
+#home:not([data-phase="idle"]) .role-chip small { margin-top: 3px; }
+#home .role-chip[aria-expanded="false"]:not(.is-speaking):not(.is-thinking) small { display: none; }
+
+/* 输入补充：单行 + 超出时底部横向滑块，按钮与输入同一行 */
+#home:not([data-phase="idle"]) .discussion-composer { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+#home:not([data-phase="idle"]) .discussion-composer > section { flex: 0 0 100%; }
+#home:not([data-phase="idle"]) .discussion-composer textarea {
+  flex: 1 1 0; min-width: 0; height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  padding: 5px 0 3px; line-height: 22px; font-size: 13px;
+  white-space: pre; overflow-wrap: normal; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: thin; scrollbar-color: #c9d3df transparent;
+}
+#home:not([data-phase="idle"]) .discussion-composer textarea::-webkit-scrollbar { height: 5px; }
+#home:not([data-phase="idle"]) .discussion-composer textarea::-webkit-scrollbar-thumb { background: #c9d3df; border-radius: 3px; }
+#home:not([data-phase="idle"]) .composer-bottom { flex: 0 0 auto; margin-top: 0 !important; }
+#home:not([data-phase="idle"]) #composerHint { display: none; }
+
+/* 输入框加高 + 与选项之间留空隙 */
+#home:not([data-phase="idle"]) .discussion-composer > section { margin-bottom: 12px; }
+#home:not([data-phase="idle"]) .discussion-composer.is-answering { padding-bottom: 12px; }
+#home:not([data-phase="idle"]) .discussion-composer textarea {
+  height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  padding: 8px 12px 6px; line-height: 24px; font-size: 14px;
+  border: 1px solid #e4eaf1; border-radius: 10px; background: #f8fafc;
+  transition: border-color .2s, background .2s;
+}
+#home:not([data-phase="idle"]) .discussion-composer textarea:focus { border-color: #9bcaf2; background: #fff; }
+#home[data-mode="learning"]:not([data-phase="idle"]) .discussion-composer textarea:focus { border-color: #c4b1f3; }
+#home:not([data-phase="idle"]) .discussion-composer .send-question { height: 40px; }

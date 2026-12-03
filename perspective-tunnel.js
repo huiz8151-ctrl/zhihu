@@ -143,7 +143,7 @@
     const data = posts[postCursor % posts.length];
     postCursor += 1;
     const el = document.createElement("article");
-    el.className = `post-tile ${data.tone}`;
+    el.className = `post-tile ${data.tone}${homeEl.dataset.mode === "learning" ? " is-purple" : ""}`;
     el.innerHTML = `
       <div class="post-meta">
         <span class="post-tag">${data.tag}</span>
@@ -225,6 +225,7 @@
   let lastTs = performance.now();
   let smoothDt = 1 / 60;
   let globalSpawnCooldown = 1.12;
+  let modeSpeed = 1.0;
 
   function tick(now) {
     const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
@@ -234,8 +235,11 @@
     const isActiveIdle = homeEl.classList.contains("is-visible") && homeEl.dataset.phase === "idle";
     if (isActiveIdle && !reducedMotion.matches && cw > 0 && ch > 0) {
       smoothDt += (rawDt - smoothDt) * 0.18;
-      const baseRate = 0.060;
-      globalSpawnCooldown -= smoothDt;
+      // 学习模式加速到 2.7 倍（1.8×1.5）：指数缓动，约 0.6s 内平滑变速
+      const modeTarget = homeEl.dataset.mode === "learning" ? 2.7 : 1.0;
+      modeSpeed += (modeTarget - modeSpeed) * Math.min(1, smoothDt * 5);
+      const baseRate = 0.060 * modeSpeed;
+      globalSpawnCooldown -= smoothDt * modeSpeed;
 
       let activeTotal = 0;
       tracks.forEach((track) => {
@@ -262,7 +266,7 @@
           const isTrackHovered = hoveredItem && hoveredItem.track === track;
           if (isTrackHovered || track.items.length > 0) continue;
 
-          track.spawnWait -= smoothDt;
+          track.spawnWait -= smoothDt * modeSpeed;
           if (track.spawnWait <= 0) {
             spawnOnTrack(track, 0);
             globalSpawnCooldown = 1.48;
