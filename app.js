@@ -64,17 +64,9 @@
     sidebarToggle.addEventListener("click", () => setSidebarCollapsed(!appShell.classList.contains("is-sidebar-collapsed")));
   }
 
-  function renderSaved() {
-    const target = document.querySelector("#savedList");
-    if (!target) return;
-    target.innerHTML = data.saved.map((item, index) => `
-      <article class="saved-item"><span class="saved-index">0${index + 1}</span><span class="saved-tone saved-tone--${item.tone}"></span><div><span class="saved-type">${item.type}</span><strong>${item.title}</strong><small>${item.meta}</small></div><button class="saved-open" type="button" data-jump="ranking">查看 ↗</button></article>
-    `).join("");
-    target.querySelectorAll("[data-jump]").forEach((item) => item.addEventListener("click", () => showView(item.dataset.jump)));
-  }
-
   function renderPath() {
     const target = document.querySelector("#pathMap");
+    if (!target) return;
     target.innerHTML = data.pathNodes.map((node, index) => `
       <article class="path-node ${index > 3 ? "is-muted" : ""}"><div class="node-dot"></div><span class="node-phase">${node.phase}</span><strong>${node.title}</strong><p>${node.desc}</p></article>
     `).join("");
@@ -82,6 +74,7 @@
 
   function renderEvidence() {
     const target = document.querySelector("#evidenceGrid");
+    if (!target) return;
     target.innerHTML = data.evidence.map((item) => `
       <article class="evidence-card"><div class="evidence-top"><span class="evidence-type">${item.type}</span><span class="evidence-likes">♥ ${item.likes}</span></div><blockquote>“${item.quote}”</blockquote><div class="evidence-footer"><small>${item.author}<br />${item.source}</small><a href="https://www.zhihu.com" target="_blank" rel="noreferrer">查看来源 ↗</a></div></article>
     `).join("");
@@ -758,6 +751,7 @@
 
   function bindForms() {
     const questionInput = document.querySelector("#questionInput");
+    if (!questionInput) return;
     document.querySelectorAll(".example-chip").forEach((button) => button.addEventListener("click", () => {
       questionInput.value = button.dataset.question;
       questionInput.focus();
@@ -792,9 +786,13 @@
 
   loadUserQuestions();
   loadManualExperiences();
+<<<<<<< HEAD
   loadZhihuExperiences();
   loadQuestionDashboardState();
   renderSaved(); renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); bindQuestionSearch(); bindWarehouseControls(); bindDetailInsights(); showQuestionScreen("list");
+=======
+  renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); showQuestionScreen("list");
+>>>>>>> fb03ac84830bdfd50ada2cdc11b298b426cb986e
   const initialView = window.location.hash.slice(1);
   if (viewNames[initialView]) showView(initialView, false);
 })();
