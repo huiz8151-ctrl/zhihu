@@ -49,7 +49,6 @@
         <header class="topbar topbar--workspace">
           <div class="mobile-brand"><span class="brand-mark">知</span><strong>知途辩场</strong></div>
           <button class="mobile-menu" id="openMenu" type="button" aria-label="打开导航">☰</button>
-<<<<<<< HEAD
           <div class="breadcrumb" aria-label="当前位置">
             <span>WORKSPACE</span>
             <b>/</b>
@@ -58,10 +57,7 @@
             <b class="topbar-question-separator" id="topbarQuestionSeparator" hidden>/</b>
             <strong class="topbar-current-question" id="topbarCurrentQuestion" hidden></strong>
           </div>
-=======
-          <div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong id="pageTitle">主页</strong></div>
           <div class="discussion-actions" id="discussionActions" hidden><span id="discussionStatus" role="status">准备中</span><button type="button" id="showSources" hidden>原文看板 <span id="citationCount">0</span></button><button type="button" id="newDiscussion">＋ 新讨论</button></div>
->>>>>>> fb03ac84830bdfd50ada2cdc11b298b426cb986e
         </header>
 
         <main class="workspace-main" id="workspaceMain">
@@ -171,13 +167,10 @@
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<<<<<<< HEAD
     <div class="modal-backdrop" id="questionSearchModal" aria-hidden="true"><div class="question-search-modal" role="dialog" aria-modal="true" aria-labelledby="questionSearchTitle"><div class="modal-header"><div><span class="section-index">NEW QUESTION</span><h2 id="questionSearchTitle">添加一个想解决的问题</h2></div><button class="modal-close" id="closeQuestionSearch" type="button" aria-label="关闭">×</button></div><p class="modal-intro">输入你的真实困惑，先匹配已有知乎问题；如果没有合适结果，也可以直接创建。</p><form id="questionSearchForm"><div class="modal-field"><label for="questionSearchInput">你的问题</label><textarea id="questionSearchInput" rows="3" placeholder="例如：非科班转行做 AI 产品经理，应该先补基础还是先做项目？" required></textarea></div><div class="question-search-actions"><button class="primary-button" type="submit">查找相关问题 <span>→</span></button><button class="secondary-button" id="createQuestionFromInput" type="button">直接创建这个问题</button></div></form><div class="question-search-result-head"><span class="source-label">MATCHED QUESTIONS</span><span id="questionSearchStatus">输入问题后开始搜索</span></div><div class="question-search-results" id="questionSearchResults"></div><div class="modal-footer"><button class="secondary-button" id="cancelQuestionSearch" type="button">取消</button></div></div></div>
-=======
     <aside class="kg-detail" id="kgDetail" aria-hidden="true"><div class="kg-detail-head"><strong>节点详情</strong><button type="button" id="kgDetailClose" aria-label="关闭">×</button></div><div class="kg-detail-body" id="kgDetailBody"></div></aside>
     <div class="kg-overlay" id="kgOverlay" aria-hidden="true"><div class="kg-modal" id="kgModal"></div></div>
     <input type="file" id="kgImportFile" accept="application/json,.json" hidden />
->>>>>>> fb03ac84830bdfd50ada2cdc11b298b426cb986e
     <div class="modal-backdrop" id="evidenceModal" aria-hidden="true"><div class="evidence-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><span class="section-index">MANUAL EVIDENCE</span><h2 id="modalTitle">添加一条经验</h2></div><button class="modal-close" id="closeEvidenceModal" type="button" aria-label="关闭">×</button></div><p class="modal-intro">把你认为值得讨论的观点补充进当前问题的经验池。</p><form id="evidenceForm"><div class="modal-field"><label for="manualContent">内容</label><textarea id="manualContent" rows="4" placeholder="例如：我建议先做一个小项目，再根据遇到的问题补齐基础。" required></textarea></div><div class="modal-form-row"><div class="modal-field"><label for="manualType">内容类型</label><select id="manualType"><option value="manual">个人经验</option><option value="comment">评论</option><option value="answer">回答</option></select></div><div class="modal-field"><label for="manualStance">观点方向</label><select id="manualStance"><option value="support">支持基础</option><option value="practice">支持实践</option><option value="parallel">基础与实践并行</option><option value="neutral">中立观察</option></select></div></div><div class="modal-field"><label for="manualSource">来源链接 <small>可选</small></label><input id="manualSource" type="url" placeholder="https://www.zhihu.com/..." /></div><div class="modal-footer"><button class="secondary-button" id="cancelEvidence" type="button">取消</button><button class="primary-button" type="submit">保存到当前问题 <span>→</span></button></div></form></div></div>
     <div class="ac-scrim" id="agentConsoleScrim" hidden></div>
     <aside class="ac-drawer" id="agentConsoleDrawer" role="dialog" aria-modal="false" aria-labelledby="acDrawerTitle" hidden></aside>

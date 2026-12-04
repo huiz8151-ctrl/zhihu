@@ -769,13 +769,9 @@
 
   loadUserQuestions();
   loadManualExperiences();
-<<<<<<< HEAD
   loadZhihuExperiences();
   loadQuestionDashboardState();
-  renderSaved(); renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); bindQuestionSearch(); bindWarehouseControls(); bindDetailInsights(); showQuestionScreen("list");
-=======
-  renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); showQuestionScreen("list");
->>>>>>> fb03ac84830bdfd50ada2cdc11b298b426cb986e
+  renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); bindQuestionSearch(); bindWarehouseControls(); bindDetailInsights(); showQuestionScreen("list");
   const initialView = window.location.hash.slice(1);
   if (viewNames[initialView]) showView(initialView, false);
 })();
