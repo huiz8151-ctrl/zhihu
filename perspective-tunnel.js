@@ -44,13 +44,16 @@
   }
 
   // 1. 挂载对话框右上方的三只二维刘看山
-  const roles = ["经验智囊 · 实战派", "经验智囊 · 学院派", "经验智囊 · 过来人"];
-  roles.forEach((role) => {
-    const unit = document.createElement("div");
+  const roles = ['life', 'scholar', 'astronaut'];
+  roles.forEach((key) => {
+    const role = window.kanshanIP.catalog[key].name;
+    const unit = document.createElement("button");
+    unit.type = 'button';
+    unit.setAttribute('aria-label', `${role}刘看山，悬停打招呼`);
     unit.className = "kanshan-unit";
     unit.innerHTML = `
       <span class="kanshan-badge">${role}</span>
-      <img class="kanshan-img" src="assets/kanshan-2d.png" alt="${role}" />
+      ${window.kanshanIP.image({ kanshan_ip: key }, 'idle', 'kanshan-img')}
     `;
     unit.addEventListener("click", () => {
       showFeedback(`「${role}」已就位，输入你的难题即可召唤多角色当面辩论`);

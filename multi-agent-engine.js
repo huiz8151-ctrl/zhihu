@@ -93,6 +93,7 @@
         role_id: `role_${camp.stance_key}`,
         camp_id: camp.camp_id,
         name: camp.label,
+        kanshan_ip: window.kanshanIP.matchRole({ id: camp.stance_key, name: camp.label, reason: camp.reason }),
         avatar: meta.avatar,
         reason: camp.reason,
         initial_recommendation: meta.initialRec,

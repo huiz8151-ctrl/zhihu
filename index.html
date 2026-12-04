@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="perspective-home.css?v=0306" />
     <link rel="stylesheet" href="kanshan-stage.css?v=0306" />
     <link rel="stylesheet" href="agent-console.css?v=0306" />
-    <link rel="stylesheet" href="chat-messages.css?v=0310" />
+    <link rel="stylesheet" href="chat-messages.css?v=1204f" />
     <link rel="stylesheet" href="knowledge-learning.css?v=0310" />
     <link rel="stylesheet" href="learning-mode.css?v=0401" />
     <link rel="stylesheet" href="mode-theme.css?v=0103" />
@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="compact-layout.css?v=0103" />
     <link rel="stylesheet" href="learning-purple.css?v=0103" />
     <link rel="stylesheet" href="chat-actions.css?v=1202c" />
+    <link rel="stylesheet" href="kanshan-ip.css?v=1204f" />
   </head>
   <body>
     <div class="app-shell app-shell--sidebar">
@@ -94,9 +95,9 @@
                     <button class="mode-option is-active" type="button" data-mode="daily">日常模式</button>
                     <button class="mode-option" type="button" data-mode="learning">学习模式</button>
                   </div>
-                  <div class="kanshan-trio" id="kanshanTrio" aria-label="三只刘看山关注背景经验帖"></div>
                   <div class="mention-options" id="mentionOptions" aria-label="选择追问角色" hidden></div>
                   <form class="discussion-composer" id="discussionForm">
+                    <div class="kanshan-trio" id="kanshanTrio" aria-label="生活家、学者和宇航员刘看山"></div>
                     <label class="sr-only" for="discussionInput">你的问题或补充条件</label>
                     <textarea id="discussionInput" rows="3" maxlength="2000" placeholder="跟我们说说你正在纠结的难题"></textarea>
                     <div class="composer-bottom"><span id="composerHint">从一个真实的问题开始</span><button type="button" id="mentionRole" hidden aria-expanded="false">@ 追问角色</button><button class="send-question" type="submit" id="sendDiscussion" aria-label="发送问题"><span class="idle-label">开启智囊团讨论 →</span><span class="chat-arrow">↑</span></button></div>
@@ -166,7 +167,8 @@
     <div class="modal-backdrop" id="evidenceModal" aria-hidden="true"><div class="evidence-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><span class="section-index">MANUAL EVIDENCE</span><h2 id="modalTitle">添加一条经验</h2></div><button class="modal-close" id="closeEvidenceModal" type="button" aria-label="关闭">×</button></div><p class="modal-intro">把你认为值得讨论的观点补充进当前问题的经验池。</p><form id="evidenceForm"><div class="modal-field"><label for="manualContent">内容</label><textarea id="manualContent" rows="4" placeholder="例如：我建议先做一个小项目，再根据遇到的问题补齐基础。" required></textarea></div><div class="modal-form-row"><div class="modal-field"><label for="manualType">内容类型</label><select id="manualType"><option value="manual">个人经验</option><option value="comment">评论</option><option value="answer">回答</option></select></div><div class="modal-field"><label for="manualStance">观点方向</label><select id="manualStance"><option value="support">支持基础</option><option value="practice">支持实践</option><option value="parallel">基础与实践并行</option><option value="neutral">中立观察</option></select></div></div><div class="modal-field"><label for="manualSource">来源链接 <small>可选</small></label><input id="manualSource" type="url" placeholder="https://www.zhihu.com/..." /></div><div class="modal-footer"><button class="secondary-button" id="cancelEvidence" type="button">取消</button><button class="primary-button" type="submit">保存到当前问题 <span>→</span></button></div></form></div></div>
     <div class="ac-scrim" id="agentConsoleScrim" hidden></div>
     <aside class="ac-drawer" id="agentConsoleDrawer" role="dialog" aria-modal="false" aria-labelledby="acDrawerTitle" hidden></aside>
-    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="app.js?v=1202"></script><script src="agent-ranking.js?v=0306"></script><script src="multi-agent-engine.js?v=0306"></script><script src="kanshan-stage.js?v=0308"></script><script src="answer-card.js?v=1203"></script><script src="home.js?v=1202"></script><script src="agent-console.js?v=0306"></script><script src="perspective-tunnel.js?v=1204"></script><script src="knowledge-data.js?v=0310"></script><script src="knowledge-learning.js?v=0310"></script><script src="learning-path.js?v=0401"></script><script src="learning-mode.js?v=1203"></script>
+    <script src="data/kanshan-ip.js?v=1204f"></script><script src="kanshan-ip.js?v=1204f"></script>
+    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="app.js?v=1202"></script><script src="agent-ranking.js?v=0306"></script><script src="multi-agent-engine.js?v=0306"></script><script src="kanshan-stage.js?v=1204"></script><script src="answer-card.js?v=1203"></script><script src="home.js?v=1204f"></script><script src="agent-console.js?v=0306"></script><script src="perspective-tunnel.js?v=1204ip"></script><script src="knowledge-data.js?v=0310"></script><script src="knowledge-learning.js?v=0310"></script><script src="learning-path.js?v=0401"></script><script src="learning-mode.js?v=1203"></script>
     <script src="chat-history-store.js?v=1202"></script>
     <script src="chat-history.js?v=1202c"></script>
     <script src="chat-actions.js?v=1202c"></script>

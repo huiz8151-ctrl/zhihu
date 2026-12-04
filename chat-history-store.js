@@ -25,7 +25,8 @@
     for (const el of template.content.querySelectorAll('*')) {
       if (!tags.has(el.tagName)) { el.remove(); continue; }
       for (const a of [...el.attributes]) {
-        const image = a.name === 'src' && a.value === 'assets/kanshan-2d.png';
+        const image = a.name === 'src' && (a.value === 'assets/kanshan-2d.png' ||
+          /^assets\/kanshan\/(life|artist|engineer|scholar|astronaut|athlete|traveler|gardener)\/(idle\.png|(greet|think|talk)\.gif)$/.test(a.value));
         const link = a.name === 'href' && /^https:\/\//.test(a.value);
         if (!attrs.test(a.name) && !image && !link) el.removeAttribute(a.name);
       }

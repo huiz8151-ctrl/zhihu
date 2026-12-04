@@ -68,10 +68,11 @@
     const avatarHtml = who === 'user'
       ? '<span class="message-avatar user-message-avatar" aria-label="我">我</span>'
       : role
-        ? `<span class="message-avatar message-avatar--kanshan" data-tone="${role.id}"><img src="assets/kanshan-2d.png" alt="${escape(role.name)}" /></span>`
+        ? `<span class="message-avatar message-avatar--kanshan" data-tone="${role.id}">${window.kanshanIP.image(role)}</span>`
         : `<span class="message-avatar" data-tone="host">知</span>`;
     node.innerHTML = `${avatarHtml}<div class="message-content"><div class="message-name">${escape(who === 'user' ? '我' : role?.name || '主持人')}</div><div class="message-bubble-row"><div class="message-body"></div></div></div>`;
     node.querySelector('.message-body').textContent = text;
+    if (role) window.kanshanIP.applyMessageCamp(node, role, roles);
     messages.append(node);
     scrollToLatest();
     return node;
@@ -94,8 +95,8 @@
     if (token !== generation) return Promise.reject(new Error('Cancelled message'));
     return typeMessage(addMessage('host'), text, token, engine.state.config.typingSpeedMs || 38);
   }
-  function renderRoles(active = '', thinking = '') {
-    $('#roleStrip').innerHTML = roles.map((role) => {
+  function renderRoles(active = '', thinking = '', holding = '') {
+    const markup = roles.map((role) => {
       const isSpeaking = active === role.id;
       const isThinking = !isSpeaking && thinking === role.id;
       const statusText = isSpeaking
@@ -103,8 +104,12 @@
         : isThinking
           ? '思考ing · 后台审核准备中'
           : `当前建议：${escape(role.current_recommendation)} · ${sources.filter((source) => source.stance === role.id).length} 条经验 ⌄`;
-      return `<button type="button" class="role-chip ${isSpeaking ? 'is-speaking' : ''} ${isThinking ? 'is-thinking' : ''}" data-role="${role.id}" aria-controls="agentRanking" aria-expanded="${ranking.active === role.id}" aria-label="查看${role.name}参考榜单"><span class="role-avatar role-avatar--kanshan" data-tone="${role.id}"><img src="assets/kanshan-2d.png" alt="${escape(role.name)}" />${isThinking ? '<i class="thinking-badge" aria-hidden="true">思考ing</i>' : ''}</span><span><strong>${role.name}</strong><span class="role-description">${escape(role.reason)}</span><small>${statusText}</small></span></button>`;
+      return `<button type="button" class="role-chip ${isSpeaking || isThinking || holding === role.id ? 'is-active-turn' : ''} ${isSpeaking ? 'is-speaking' : ''} ${isThinking ? 'is-thinking' : ''}" data-role="${role.id}" aria-controls="agentRanking" aria-expanded="${ranking.active === role.id}" aria-label="查看${role.name}参考榜单"><span class="role-avatar role-avatar--kanshan" data-tone="${role.id}">${window.kanshanIP.image(role, isSpeaking ? 'talk' : isThinking ? 'think' : 'idle')}<i class="thinking-badge" aria-hidden="true" ${isThinking ? '' : 'hidden'}>思考ing</i></span><span><strong>${role.name}</strong><span class="role-description">${escape(role.reason)}</span><small>${statusText}</small></span></button>`;
     }).join('');
+    window.kanshanIP.updateStrip($('#roleStrip'), markup);
+    $('#roleStrip').querySelectorAll('.role-chip').forEach((node, i) => {
+      window.kanshanIP.applyMessageCamp(node, roles[i], roles);
+    });
     $('#mentionOptions').innerHTML = roles.map((role) => `<button type="button" data-mention="${role.id}">@${role.name}</button>`).join('');
   }
   function updateFollowUI() {
@@ -224,7 +229,7 @@
       await pause(simulatedPrepMs);
       if (token !== generation) return;
       // 内容已通过审核就绪，立即撤下“思考ing”，剩余阅读空隙不伪装成思考
-      renderRoles();
+      renderRoles('', '', role.id);
       if (emitted > 0 && lastTurnEndAt > 0) {
         const targetGap = engine.state.config.readingGapMs ?? 1100;
         const elapsed = performance.now() - lastTurnEndAt;
@@ -252,7 +257,7 @@
       }
       await pause(result.message.prepMs || 240);
       if (token !== generation) return;
-      renderRoles();
+      renderRoles('', '', role.id);
       if (emitted > 0 && lastTurnEndAt > 0) {
         const targetGap = engine.state.config.readingGapMs ?? 1100;
         const remainGap = Math.max(0, targetGap - (performance.now() - lastTurnEndAt));
@@ -543,6 +548,9 @@
     sourceTab = s.sourceTab || 'current'; goal = s.goal || ''; question = s.question || '';
     (s.cited || []).forEach(id => cited.add(id));
     messages.append(window.zhituHistoryStore.safeMessages(s.html));
+    messages.querySelectorAll('.is-role').forEach(node => {
+      window.kanshanIP.applyMessageCamp(node, roles.find(role => role.id === node.dataset.speaker), roles);
+    });
     messages.querySelectorAll('[data-typing]').forEach(n => n.dataset.typing = 'false');
     window.zhituLearning?.restore(s.learning);
     $('#welcomeScreen').hidden = true; $('#starterQuestions').hidden = true;

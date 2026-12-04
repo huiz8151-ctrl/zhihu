@@ -67,7 +67,7 @@ const { pathToFileURL } = require('node:url');
     }));
     for (const b of bubbles) {
       assert.ok(b.right && b.sameRow, JSON.stringify(b));
-      assert.equal(b.color, b.speaker === 'degree' ? 'rgb(255, 240, 229)' : 'rgb(234, 244, 255)');
+      assert.equal(b.color, b.speaker === 'degree' ? 'rgb(234, 244, 255)' : 'rgb(252, 235, 234)');
     }
     for (const [width, height] of [[1440, 900], [1280, 720]]) {
       await page.setViewportSize({ width, height }); await geometry();

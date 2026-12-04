@@ -1,7 +1,21 @@
 /* Conversation bubbles and the host's answer card. */
 .chat-message { --bubble: #eaf4ff; --bubble-ink: #315e83; }
-.chat-message[data-speaker="practice"], .chat-message[data-speaker="degree"] { --bubble: #fff0e5; --bubble-ink: #865b3c; }
-.chat-message[data-speaker="parallel"] { --bubble: #f0ebfa; --bubble-ink: #67538a; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="感性思考"] { --bubble: #fcebea; --bubble-ink: #8e4945; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="理性思考"] { --bubble: #eaf4ff; --bubble-ink: #315e83; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="长期成长"] { --bubble: #e9f4ec; --bubble-ink: #3f6b50; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="勇敢探索"] { --bubble: #f0ebfa; --bubble-ink: #67538a; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="感性思考"][data-ip-variant="1"] { --bubble: #f8e1e7; --bubble-ink: #914d63; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="感性思考"][data-ip-variant="2"] { --bubble: #f7e2dc; --bubble-ink: #915447; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="感性思考"][data-ip-variant="3"] { --bubble: #f5dce1; --bubble-ink: #854555; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="理性思考"][data-ip-variant="0"] { --bubble: #e2f1f8; --bubble-ink: #30667b; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="理性思考"][data-ip-variant="2"] { --bubble: #dce9fb; --bubble-ink: #3d5c8b; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="理性思考"][data-ip-variant="3"] { --bubble: #e7edfc; --bubble-ink: #525c91; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="长期成长"][data-ip-variant="1"] { --bubble: #deefe5; --bubble-ink: #366952; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="长期成长"][data-ip-variant="2"] { --bubble: #e8f0db; --bubble-ink: #596b3c; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="长期成长"][data-ip-variant="3"] { --bubble: #dcece8; --bubble-ink: #3a6961; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="勇敢探索"][data-ip-variant="1"] { --bubble: #e6dff6; --bubble-ink: #665085; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="勇敢探索"][data-ip-variant="2"] { --bubble: #f2e1f1; --bubble-ink: #86567e; }
+:is(.chat-message.is-role, .role-chip)[data-ip-camp="勇敢探索"][data-ip-variant="3"] { --bubble: #e3e4f7; --bubble-ink: #555a89; }
 .chat-message.is-host { --bubble: #edf0f3; --bubble-ink: #596675; }
 .chat-message .message-content { min-width: 0; max-width: calc(100% - 44px); }
 .message-bubble-row { display: flex; align-items: flex-end; gap: 9px; min-width: 0; }

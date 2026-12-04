@@ -307,7 +307,7 @@
         actor.setAttribute('aria-label', `查看${role.name}的主张观点与经验榜单`);
         actor.addEventListener('pointerenter', () => { actor.dataset.motionState = 'hover'; });
         actor.addEventListener('pointerleave', () => { actor.dataset.motionState = 'idle'; });
-        actor.innerHTML = `<img src="assets/kanshan-2d.png" alt="${role.name}" /><span class="kanshan-spawn-tag">${role.name}</span>`;
+        actor.innerHTML = `${window.kanshanIP.image(role)}<span class="kanshan-spawn-tag">${role.name}</span>`;
         ui.lineup.appendChild(actor);
         actor.dataset.tx = String(targetX);
         return actor;
@@ -368,7 +368,7 @@
         if (!f || !t) return null;
         if (avatarEls[i]) avatarEls[i].style.opacity = '0';
         const ghost = document.createElement('img');
-        ghost.src = 'assets/kanshan-2d.png';
+        ghost.src = window.kanshanIP.src(window.kanshanIP.matchRole(role));
         ghost.style.cssText = `position:fixed;left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px;object-fit:contain;z-index:80;pointer-events:none;transform-origin:0 0;`;
         document.body.appendChild(ghost);
         ghost.animate([
