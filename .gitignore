@@ -1,0 +1,26 @@
+node_modules
+.setup/zhihu-cli/extracted/zhihu/scripts/run.ps1
+.setup/zhihu-cli/extracted/zhihu/scripts/run.sh
+.setup/zhihu-cli/extracted/zhihu/scripts/setup.ps1
+.setup/zhihu-cli/extracted/zhihu/scripts/setup.sh
+home-perspective-lab/index.html
+home-perspective-lab/posts-data.js
+home-perspective-lab/style.css
+home-perspective-lab/tunnel.js
+home-perspective-lab/assets/kanshan-2d.png
+tests/output/agent-ranking-1440x900.png
+tests/output/agent-ranking-1920x1080.png
+
+# Tool dependencies and local generation artifacts
+node_modules/
+/.setup/
+/outputs/
+/output/liukanshan/
+tests/output/answer-card-1280x720.png
+tests/output/answer-card-1440x900.png
+tests/output/chat-bubbles-1280x720.png
+tests/output/chat-bubbles-1440x900.png
+tests/output/kanshan-ready-hover-1440x900.png
+tests/output/kanshan-ready-hover-1920x1080.png
+tests/output/kanshan-ready-ranking-1440x900.png
+tests/output/kanshan-ready-ranking-1920x1080.png

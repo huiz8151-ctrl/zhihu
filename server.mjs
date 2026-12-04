@@ -1,0 +1,320 @@
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { access, stat } from "node:fs/promises";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT || 4173);
+const cliPath = process.env.ZHIHU_CLI_PATH || (
+  process.platform === "win32"
+    ? path.join(process.env.LOCALAPPDATA || "", "ZhihuCLI", "current", "zhihu-cli.exe")
+    : "zhihu-cli"
+);
+
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml"
+};
+
+function sendJson(response, status, payload) {
+  response.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store"
+  });
+  response.end(JSON.stringify(payload));
+}
+
+function fail(code, message, status = 500) {
+  const error = new Error(message);
+  error.code = code;
+  error.status = status;
+  return error;
+}
+
+function questionIdFromUrl(value = "") {
+  const match = String(value).match(/\/question\/(\d+)/);
+  return match ? match[1] : "";
+}
+
+function stableId(prefix, value) {
+  return `${prefix}-${createHash("sha1").update(String(value)).digest("hex").slice(0, 16)}`;
+}
+
+function ensureQuery(value, label) {
+  const query = String(value || "").trim();
+  if (!query) throw fail("INVALID_QUERY", `${label}不能为空。`, 400);
+  if (query.length > 200) throw fail("INVALID_QUERY", `${label}不能超过 200 个字符。`, 400);
+  return query;
+}
+
+function ensureQuestionUrl(value) {
+  if (!value) return "";
+  let parsed;
+  try { parsed = new URL(value); } catch { throw fail("INVALID_URL", "知乎问题链接格式不正确。", 400); }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "www.zhihu.com" || !questionIdFromUrl(parsed.pathname)) {
+    throw fail("INVALID_URL", "只支持 www.zhihu.com 的问题链接。", 400);
+  }
+  return parsed.toString();
+}
+
+function parseCliOutput(stdout, stderr, exitCode) {
+  const output = stdout.trim();
+  if (exitCode !== 0) {
+    let detail = stderr.trim();
+    try { detail = JSON.parse(output)?.error?.message || detail; } catch { /* use stderr */ }
+    throw fail("ZHIHU_CLI_FAILED", detail || "知乎 CLI 调用失败。", 502);
+  }
+  try { return JSON.parse(output); } catch {
+    throw fail("ZHIHU_INVALID_RESPONSE", "知乎 CLI 返回了无法解析的结果。", 502);
+  }
+}
+
+function runCli(args, timeoutMs = 30000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cliPath, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const timer = setTimeout(() => {
+      child.kill();
+      if (!settled) {
+        settled = true;
+        reject(fail("ZHIHU_TIMEOUT", "知乎接口响应超时，请稍后再试。", 504));
+      }
+    }, timeoutMs);
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      if (!settled) {
+        settled = true;
+        reject(fail("ZHIHU_CLI_UNAVAILABLE", `找不到知乎 CLI：${error.message}`, 503));
+      }
+    });
+    child.on("close", (exitCode) => {
+      clearTimeout(timer);
+      if (!settled) {
+        settled = true;
+        try { resolve(parseCliOutput(stdout, stderr, exitCode)); } catch (error) { reject(error); }
+      }
+    });
+  });
+}
+
+function requireSuccess(payload) {
+  if (!payload || payload.Code !== 0 || payload.Message !== "success") {
+    throw fail("ZHIHU_API_FAILED", payload?.Message || "知乎接口返回失败。", 502);
+  }
+  return payload.Data || {};
+}
+
+function numberFrom(...values) {
+  for (const value of values) {
+    const number = typeof value === "number" ? value : Number(String(value ?? "").replace(/[,，]/g, ""));
+    if (Number.isFinite(number)) return number;
+  }
+  return null;
+}
+
+function textFrom(...values) {
+  for (const value of values) {
+    const text = String(value ?? "").replace(/<[^>]*>/g, "").trim();
+    if (text) return text;
+  }
+  return "";
+}
+
+function avatarFrom(item) {
+  return String(item.AuthorAvatarUrl || item.AuthorAvatarURL || item.AuthorAvatar || item.AvatarUrl || "").trim();
+}
+
+function normalizeQuestion(item) {
+  const url = String(item.Url || "");
+  return {
+    id: stableId("zhihu-question", url),
+    title: String(item.Title || "未命名知乎问题").replace(/\s+-\s+知乎\s*$/, ""),
+    source: "知乎问题 · 实时结果",
+    sourceUrl: url,
+    answerCount: numberFrom(item.AnswerCount, item.AnswerNum, item.AnswerCountValue),
+    experienceCount: 0,
+    updatedAt: "刚刚",
+    status: "知乎结果"
+  };
+}
+
+function normalizeSearchItem(item, questionId, questionTitle) {
+  const sourceUrl = String(item.Url || "");
+  const itemQuestionId = questionIdFromUrl(sourceUrl);
+  if (questionId && itemQuestionId && itemQuestionId !== questionId) return [];
+  if (questionId && !itemQuestionId) return [];
+
+  const answerId = stableId("zhihu-answer", sourceUrl || item.ContentID);
+  const answer = {
+    id: answerId,
+    questionId: questionTitle,
+    type: "answer",
+    source: "zhihu",
+    tag: "高赞回答",
+    title: String(item.Title || "知乎回答"),
+    content: textFrom(item.ContentText, item.Summary),
+    summary: textFrom(item.Summary, item.ContentText),
+    contentKind: textFrom(item.ContentText) ? "text" : "summary",
+    author: String(item.AuthorName || "知乎用户"),
+    avatarUrl: avatarFrom(item),
+    sourceLabel: "知乎回答 · 实时搜索",
+    sourceUrl,
+    likes: Number.isFinite(item.VoteUpCount) ? item.VoteUpCount : null,
+    commentCount: numberFrom(item.CommentCount, item.CommentNum),
+    relevance: null,
+    stance: "neutral",
+    stanceLabel: "知乎原始观点",
+    addedBy: "zhihu"
+  };
+  const comments = Array.isArray(item.CommentInfoList) ? item.CommentInfoList.map((comment, index) => {
+    const content = String(comment.Content || "").trim();
+    if (!content) return null;
+    return {
+      id: stableId("zhihu-comment", `${sourceUrl}-${index}-${content}`),
+      questionId: questionTitle,
+      type: "comment",
+      source: "zhihu",
+      tag: "精选评论",
+      title: content.length > 30 ? `${content.slice(0, 30)}…` : content,
+      content,
+      summary: content,
+      contentKind: "comment",
+      author: "知乎精选评论",
+      avatarUrl: avatarFrom(comment),
+      sourceLabel: "知乎评论 · 实时搜索",
+      sourceUrl,
+      likes: null,
+      relevance: null,
+      stance: "neutral",
+      stanceLabel: "知乎原始观点",
+      addedBy: "zhihu"
+    };
+  }).filter(Boolean) : [];
+  return [answer, ...comments];
+}
+
+function normalizeAnswerSummary(item, questionId) {
+  const sourceUrl = String(item.Url || "");
+  return {
+    id: stableId("zhihu-answer", sourceUrl || item.ContentToken),
+    questionId,
+    type: "answer",
+    source: "zhihu",
+    tag: "回答摘要",
+    title: "知乎问题下的回答摘要",
+    content: textFrom(item.ContentText, item.Summary),
+    summary: textFrom(item.Summary, item.ContentText),
+    contentKind: "summary",
+    author: String(item.AuthorName || "知乎回答"),
+    avatarUrl: avatarFrom(item),
+    sourceLabel: "知乎回答 · 问题回答摘要",
+    sourceUrl,
+    likes: null,
+    commentCount: numberFrom(item.CommentCount, item.CommentNum),
+    relevance: null,
+    stance: "neutral",
+    stanceLabel: "知乎原始观点",
+    addedBy: "zhihu"
+  };
+}
+
+async function getQuestions(url) {
+  const query = ensureQuery(url.searchParams.get("q"), "问题");
+  const payload = await runCli(["search", "zhihu", "--query", query, "--count", "10"]);
+  const data = requireSuccess(payload);
+  const questionItems = [];
+  const seen = new Set();
+  for (const item of (Array.isArray(data.Items) ? data.Items : [])) {
+    const questionId = questionIdFromUrl(String(item.Url || ""));
+    if (!questionId || seen.has(questionId)) continue;
+    seen.add(questionId);
+    questionItems.push({ ...item, Url: `https://www.zhihu.com/question/${questionId}` });
+  }
+  return {
+    ok: true,
+    source: "zhihu",
+    items: questionItems.map(normalizeQuestion)
+  };
+}
+
+async function getEvidence(url) {
+  const query = ensureQuery(url.searchParams.get("query"), "搜索内容");
+  const selectedUrl = ensureQuestionUrl(url.searchParams.get("questionUrl"));
+  const selectedId = questionIdFromUrl(selectedUrl);
+  const payload = await runCli(["search", "zhihu", "--query", query, "--count", "10"]);
+  const data = requireSuccess(payload);
+  let items = (Array.isArray(data.Items) ? data.Items : [])
+    .flatMap((item) => normalizeSearchItem(item, selectedId, query));
+
+  if (selectedUrl && !items.length) {
+    const answerPayload = await runCli(["question", "answers", "--question-url", selectedUrl, "--limit", "20"]);
+    const answerData = requireSuccess(answerPayload);
+    items = (Array.isArray(answerData.Items) ? answerData.Items : []).map((item) => normalizeAnswerSummary(item, selectedId));
+  }
+
+  const unique = [...new Map(items.map((item) => [`${item.type}:${item.sourceUrl}:${item.content}`, item])).values()];
+  const answerCount = numberFrom(data.AnswerCount, data.TotalAnswerCount, data.Question?.AnswerCount, ...((Array.isArray(data.Items) ? data.Items : []).map((item) => item.AnswerCount)));
+  return {
+    ok: true,
+    source: "zhihu",
+    questionUrl: selectedUrl || null,
+    questionId: selectedId || null,
+    query,
+    answerCount,
+    items: unique,
+    meta: { searchHashId: data.SearchHashId || null, returned: unique.length, strictQuestionMatch: Boolean(selectedId) }
+  };
+}
+
+async function serveStatic(request, response, pathname) {
+  const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
+  const filePath = path.resolve(projectRoot, relativePath);
+  if (!filePath.startsWith(`${projectRoot}${path.sep}`)) return sendJson(response, 403, { error: { code: "FORBIDDEN", message: "禁止访问该路径。" } });
+  try {
+    const info = await stat(filePath);
+    if (!info.isFile()) throw new Error("not file");
+    response.writeHead(200, { "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream" });
+    createReadStream(filePath).pipe(response);
+  } catch {
+    sendJson(response, 404, { error: { code: "NOT_FOUND", message: "资源不存在。" } });
+  }
+}
+
+const server = createServer(async (request, response) => {
+  const requestUrl = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
+  try {
+    if (request.method === "OPTIONS") {
+      response.writeHead(204, { "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" });
+      response.end();
+      return;
+    }
+    if (request.method !== "GET") throw fail("METHOD_NOT_ALLOWED", "仅支持 GET 请求。", 405);
+    if (requestUrl.pathname === "/api/zhihu/questions") return sendJson(response, 200, await getQuestions(requestUrl));
+    if (requestUrl.pathname === "/api/zhihu/evidence") return sendJson(response, 200, await getEvidence(requestUrl));
+    return serveStatic(request, response, requestUrl.pathname);
+  } catch (error) {
+    sendJson(response, error.status || 500, { ok: false, error: { code: error.code || "SERVER_ERROR", message: error.message || "服务异常。" } });
+  }
+});
+
+await access(cliPath).catch(() => {
+  console.warn(`知乎 CLI 不可用：${cliPath}`);
+});
+
+server.listen(port, "127.0.0.1", () => {
+  console.log(`知途辩场已启动：http://127.0.0.1:${port}`);
+  console.log(`知乎 CLI：${cliPath}`);
+});

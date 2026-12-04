@@ -50,7 +50,14 @@
         <header class="topbar topbar--workspace">
           <div class="mobile-brand"><span class="brand-mark">知</span><strong>知途辩场</strong></div>
           <button class="mobile-menu" id="openMenu" type="button" aria-label="打开导航">☰</button>
-          <div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong id="pageTitle">主页</strong></div>
+          <div class="breadcrumb" aria-label="当前位置">
+            <span>WORKSPACE</span>
+            <b>/</b>
+            <strong id="pageTitle">主页</strong>
+            <button class="topbar-question-back" id="topbarBackToQuestions" type="button" hidden>我的问题</button>
+            <b class="topbar-question-separator" id="topbarQuestionSeparator" hidden>/</b>
+            <strong class="topbar-current-question" id="topbarCurrentQuestion" hidden></strong>
+          </div>
           <div class="discussion-actions" id="discussionActions" hidden><span id="discussionStatus" role="status">准备中</span><button type="button" id="showSources" hidden>原文看板 <span id="citationCount">0</span></button><button type="button" id="newDiscussion">＋ 新讨论</button></div>
         </header>
 
@@ -142,25 +149,26 @@
 
           <section class="view section-pad" data-view="ranking">
             <div class="question-screen is-visible" id="questionListScreen">
-              <div class="section-heading"><div><span class="section-index">04 / MY QUESTIONS</span><h2>我的问题</h2></div><p>先选一个真正想解决的问题，再查看这个问题下的高赞回答和关键评论。</p></div>
+              <div class="section-heading"><div><span class="section-index">04 / MY QUESTIONS</span><h2>我的问题</h2></div><p>每个问题都有独立的数据看板，先看回答量和经验信号，再进入详情收集内容。</p></div>
               <div class="question-list-heading"><div><span class="source-label">QUESTION DESK</span><h3>正在整理的问题</h3></div><button class="primary-button compact-button" id="newQuestion" type="button">提出新问题 <span>→</span></button></div>
               <div class="user-question-list" id="userQuestionList"></div>
-              <div class="question-list-note"><span>ⓘ</span>每个问题都有独立的经验池。点击问题卡片后，才会看到与它相关的高赞回答和高赞评论。</div>
+              <div class="question-list-note"><span>ⓘ</span>看板中的趋势来自每次知乎同步的真实快照；评论点赞数暂未由接口提供，因此显示为精选评论数量。</div>
             </div>
 
             <div class="question-screen" id="questionDetailScreen" aria-hidden="true">
-              <div class="detail-back-row"><button class="back-button" id="backToQuestions" type="button">← 返回我的问题</button><span class="section-index">QUESTION DETAIL</span></div>
-              <div class="section-heading detail-heading"><div><span class="section-index">04 / EVIDENCE RANKING</span><h2>问题经验汇总</h2></div><p>只整理当前问题下的高赞回答与高赞评论，不混入其他问题的内容。</p></div>
-              <div class="question-source-bar"><div class="source-question"><span class="source-label">当前知乎问题</span><strong id="detailQuestionTitle">零基础进入 AI 行业，应该先学机器学习还是直接学大模型？</strong><small>知乎问题 · 已整理 <b id="experienceCount">5</b> 条经验</small></div><div class="source-actions"><button class="primary-button compact-button" id="importQuestion" type="button">导入回答 <span>↗</span></button></div></div>
-              <div class="ranking-toolbar"><div class="ranking-tabs"><button class="ranking-tab is-active" type="button" data-rank-filter="all">全部</button><button class="ranking-tab" type="button" data-rank-filter="answer">高赞回答</button><button class="ranking-tab" type="button" data-rank-filter="comment">高赞评论</button></div><button class="add-evidence-button" id="openEvidenceModal" type="button">＋ 手动添加经验</button></div>
-              <div class="ranking-layout"><div class="ranking-list" id="rankingList"></div><aside class="trend-card evidence-summary"><span class="section-index">QUESTION SIGNALS</span><h3>当前问题分析</h3><div class="stance-bars"><div><span>基础优先</span><b data-stance-count="support">1</b><i><em style="width: 58%"></em></i></div><div><span>项目优先</span><b data-stance-count="practice">2</b><i><em style="width: 43%"></em></i></div><div><span>并行学习</span><b data-stance-count="parallel">2</b><i><em style="width: 72%"></em></i></div></div><div class="summary-metrics"><div><strong>1.3K</strong><small>平均赞同</small></div><div><strong id="debateCount">0</strong><small>已入辩论池</small></div></div></aside></div>
-              <div class="data-notice"><span>ⓘ</span>当前为演示数据。正式接入时，将通过知乎开放能力获取允许使用的回答摘要和来源链接；评论数据需以官方接口权限为准。</div>
+              <div class="question-source-bar"><div class="source-question"><span class="source-label">当前知乎问题</span><strong id="detailQuestionTitle">零基础进入 AI 行业，应该先学机器学习还是直接学大模型？</strong><small id="detailQuestionSource">知乎问题 · 128 个相关回答</small><small>已整理 <b id="experienceCount">5</b> 条经验</small></div><div class="source-actions"><button class="primary-button compact-button" id="importQuestion" type="button">查找相关回答 <span>↗</span></button></div></div>
+              <div class="ranking-hero"><div><span class="section-index">ANSWER LEADERBOARD</span><h2>回答热度排行榜</h2><p>按回答赞同数排序，前三名代表当前问题中最受认可的经验。</p></div><div class="ranking-hero-meta"><strong id="rankingSortLabel">按赞同数降序</strong><span id="rankingSyncLabel">等待同步</span></div></div>
+              <section class="question-summary-panel" id="questionSummaryPanel" aria-label="当前问题数据总结"><div class="question-summary-header"><div><span class="section-index">QUESTION ANALYTICS</span><h3>问题数据总结</h3></div><button type="button" id="toggleQuestionSummary" aria-expanded="true">收起 <span>⌃</span></button></div><div class="question-summary-body"><div class="detail-kpis" aria-label="当前问题数字总结"><article><span>ANSWER VOLUME</span><strong id="detailAnswerTotal">—</strong><small>问题回答量</small></article><article><span>COLLECTED</span><strong id="detailCollectedAnswers">0</strong><small>已收集回答</small></article><article><span>HIGH-VOTE</span><strong id="detailHighVoteAnswers">0</strong><small>高赞回答</small></article><article><span>COMMENTS</span><strong id="detailComments">0</strong><small>精选评论</small></article><article><span>AVG UPVOTES</span><strong id="detailAvgLikes">—</strong><small>回答平均赞同</small></article><article><span>TOP ANSWER</span><strong id="detailTopLikes">—</strong><small>最高赞同</small></article><article><span>WEEKLY LIKES</span><strong id="detailLikesGrowth">—</strong><small>本周新增赞同</small></article><article><span>GROWTH RATE</span><strong id="detailGrowthRate">—</strong><small>每周点赞增长率</small></article></div><div class="question-summary-charts"><section class="detail-chart-card"><div class="detail-card-heading"><strong>回答量趋势</strong><small>同步快照</small></div><div id="detailTrendChart"></div></section><section class="detail-chart-card"><div class="detail-card-heading"><strong>内容结构</strong><small>当前问题</small></div><div class="detail-mix" id="detailBreakdown"></div></section><section class="detail-source-note"><span>DATA NOTE</span><p>回答赞同数来自知乎返回字段；精选评论暂不提供点赞数，因此只统计评论条数。</p></section></div></div></section>
+              <div class="ranking-toolbar"><div class="ranking-tabs"><button class="ranking-tab is-active" type="button" data-rank-filter="all">全部</button><button class="ranking-tab" type="button" data-rank-filter="answer">高赞回答</button><button class="ranking-tab" type="button" data-rank-filter="comment">精选评论</button><button class="ranking-tab" type="button" data-rank-filter="manual">手动添加</button></div><button class="add-evidence-button" id="openEvidenceModal" type="button">＋ 手动添加经验</button></div>
+              <div class="ranking-layout detail-workspace"><div class="ranking-list" id="rankingList"></div></div>
+              <div class="data-notice" id="dataNotice"><span>ⓘ</span>回答与精选评论会按当前问题单独收集，点击“查找相关回答”同步知乎资料。</div>
             </div>
           </section>
         </main>
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="questionSearchModal" aria-hidden="true"><div class="question-search-modal" role="dialog" aria-modal="true" aria-labelledby="questionSearchTitle"><div class="modal-header"><div><span class="section-index">NEW QUESTION</span><h2 id="questionSearchTitle">添加一个想解决的问题</h2></div><button class="modal-close" id="closeQuestionSearch" type="button" aria-label="关闭">×</button></div><p class="modal-intro">输入你的真实困惑，先匹配已有知乎问题；如果没有合适结果，也可以直接创建。</p><form id="questionSearchForm"><div class="modal-field"><label for="questionSearchInput">你的问题</label><textarea id="questionSearchInput" rows="3" placeholder="例如：非科班转行做 AI 产品经理，应该先补基础还是先做项目？" required></textarea></div><div class="question-search-actions"><button class="primary-button" type="submit">查找相关问题 <span>→</span></button><button class="secondary-button" id="createQuestionFromInput" type="button">直接创建这个问题</button></div></form><div class="question-search-result-head"><span class="source-label">MATCHED QUESTIONS</span><span id="questionSearchStatus">输入问题后开始搜索</span></div><div class="question-search-results" id="questionSearchResults"></div><div class="modal-footer"><button class="secondary-button" id="cancelQuestionSearch" type="button">取消</button></div></div></div>
     <aside class="kg-detail" id="kgDetail" aria-hidden="true"><div class="kg-detail-head"><strong>节点详情</strong><button type="button" id="kgDetailClose" aria-label="关闭">×</button></div><div class="kg-detail-body" id="kgDetailBody"></div></aside>
     <div class="kg-overlay" id="kgOverlay" aria-hidden="true"><div class="kg-modal" id="kgModal"></div></div>
     <input type="file" id="kgImportFile" accept="application/json,.json" hidden />
