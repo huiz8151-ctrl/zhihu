@@ -6,6 +6,13 @@ window.KNOWLEDGE_DATA = (function () {
   // 画布布局常量
   var CW = 200, CH = 116, COL_GAP = 116, ROW_GAP = 154, PAD = 40;
 
+  // 统一阶段配色（学习路径实时画布 + 学习模式共用，与阶段名一一对应）
+  var PHASE_COLOR = {
+    '定位': '#64748b', '基础': '#0f88eb', '机器学习': '#7c5cff',
+    '大模型': '#0891b2', '项目': '#f59e0b', '实战': '#00b96b',
+    '转岗': '#ef4444', '深造': '#e54d8f', '决策': '#14b8a6', '收尾': '#8b9bff'
+  };
+
   var DEMOS = [
     {
       id: "kg-demo-1", title: "大模型学习路径", question: "我要开始学习大模型，怎么学？",
@@ -109,5 +116,5 @@ window.KNOWLEDGE_DATA = (function () {
     return { activeId: DEMOS[0].id, graphs: clone(DEMOS) };
   }
 
-  return { LS_KEY: LS_KEY, LEGACY_KEY: LEGACY_KEY, CW: CW, CH: CH, COL_GAP: COL_GAP, ROW_GAP: ROW_GAP, PAD: PAD, DEMOS: DEMOS, clone: clone, truncate: truncate, pad: pad, formatNow: formatNow, esc: esc, loadLib: loadLib };
+  return { LS_KEY: LS_KEY, LEGACY_KEY: LEGACY_KEY, CW: CW, CH: CH, COL_GAP: COL_GAP, ROW_GAP: ROW_GAP, PAD: PAD, DEMOS: DEMOS, PHASE_COLOR: PHASE_COLOR, clone: clone, truncate: truncate, pad: pad, formatNow: formatNow, esc: esc, loadLib: loadLib };
 })();

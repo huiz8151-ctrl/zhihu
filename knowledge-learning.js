@@ -191,19 +191,24 @@
   }
 
   // ===== 画布：连线 =====
-  function markerDef() {
-    return '<defs><marker id="kg-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#bcc8d6"/></marker></defs>';
-  }
-  function edgesInner() {
-    var s = "";
+  function edgesMarkup() {
+    var colors = {}, out = "";
     state.nodes.forEach(function (n) {
       (n.deps || []).forEach(function (d) {
         var o = byId(d); if (!o) return;
+        var c = phaseById(o.phase); var color = c ? c.color : "#0f88eb";
+        colors[color] = true;
         var x1 = o.x + CW, y1 = o.y + CH / 2, x2 = n.x, y2 = n.y + CH / 2, mx = (x1 + x2) / 2;
-        s += '<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" marker-end="url(#kg-arr)"/>';
+        out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="2.5" fill="' + color + '"/>' +
+          '<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke-width="1.6" stroke="' + color + '" marker-end="url(#ka-' + color.slice(1) + ')"/>';
       });
     });
-    return s;
+    var defs = '<defs>';
+    Object.keys(colors).forEach(function (color) {
+      defs += '<marker id="ka-' + color.slice(1) + '" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + color + '"/></marker>';
+    });
+    defs += '</defs>';
+    return defs + out;
   }
   function refreshEdges() {
     var g = $("#kgGraph");
@@ -213,12 +218,12 @@
     if (svg) {
       svg.setAttribute("width", b.W); svg.setAttribute("height", b.H);
       svg.setAttribute("viewBox", "0 0 " + b.W + " " + b.H);
-      svg.innerHTML = markerDef() + edgesInner();
+      svg.innerHTML = edgesMarkup();
     }
   }
   function cardHTML(n) {
     var c = phaseById(n.phase); var color = c ? c.color : "#0f88eb"; var pn = c ? c.name : "";
-    return '<div class="kg-node' + (n.done ? " is-done" : "") + '" data-id="' + esc(n.id) + '" style="left:' + n.x + "px;top:" + n.y + "px;border-top:3px solid " + color + '">' +
+    return '<div class="kg-node' + (n.done ? " is-done" : "") + '" data-id="' + esc(n.id) + '" style="left:' + n.x + "px;top:" + n.y + "px;border-left:4px solid " + color + '">' +
       '<button class="node-toggle" data-toggle="' + esc(n.id) + '" type="button" title="标记完成/未完成">' + (n.done ? "✓" : "") + "</button>" +
       '<div class="node-phase" style="color:' + color + '">' + esc(pn) + "</div>" +
       '<div class="node-name">' + esc(n.name) + "</div>" +
@@ -265,7 +270,7 @@
     }
     var b = bounds();
     g.style.width = b.W + "px"; g.style.height = b.H + "px";
-    g.innerHTML = '<svg class="edges" width="' + b.W + '" height="' + b.H + '" viewBox="0 0 ' + b.W + " " + b.H + '">' + markerDef() + edgesInner() + "</svg>" +
+    g.innerHTML = '<svg class="edges" width="' + b.W + '" height="' + b.H + '" viewBox="0 0 ' + b.W + " " + b.H + '">' + edgesMarkup() + "</svg>" +
       state.nodes.map(cardHTML).join("");
     if (needFit) { fitView(); needFit = false; } else applyTransform();
   }
@@ -308,8 +313,8 @@
     if (drag.type === "node") {
       var node = byId(drag.id);
       if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
-      node.x = Math.round(drag.ox + (e.clientX - drag.sx) / transform.s);
-      node.y = Math.round(drag.oy + (e.clientY - drag.sy) / transform.s);
+      node.x = Math.max(0, Math.round(drag.ox + (e.clientX - drag.sx) / transform.s));
+      node.y = Math.max(0, Math.round(drag.oy + (e.clientY - drag.sy) / transform.s));
       drag.el.style.left = node.x + "px";
       drag.el.style.top = node.y + "px";
       refreshEdges();

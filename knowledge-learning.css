@@ -46,8 +46,8 @@
   background-size: 22px 22px, auto, auto, auto; }
 
 .kg-graph { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.kg-node { position: absolute; width: 200px; min-height: 118px; padding: 12px 14px 12px; box-sizing: border-box; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 4px 14px rgba(18,25,38,.07); cursor: grab; user-select: none; -webkit-user-select: none; }
-.kg-node:hover { box-shadow: 0 8px 22px rgba(18,25,38,.12); }
+.kg-node { position: absolute; width: 200px; min-height: 118px; padding: 12px 14px 12px; box-sizing: border-box; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 4px 14px rgba(18,25,38,.07); cursor: grab; user-select: none; -webkit-user-select: none; transition: box-shadow .16s ease; }
+.kg-node:hover { box-shadow: 0 10px 24px rgba(18,25,38,.13); }
 .kg-node.dragging { cursor: grabbing; box-shadow: 0 12px 30px rgba(18,25,38,.18); z-index: 5; }
 .kg-node.is-done { background: rgba(244,252,247,.97); }
 .kg-node.is-done .node-name { color: #059862; }
