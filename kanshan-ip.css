@@ -1,0 +1,69 @@
+/* Keep the source artwork's square canvas across PNG and GIF states. */
+#home .discussion-composer { position: relative; }
+#home .kanshan-trio { gap: 0; right: 46px; bottom: calc(100% - 14px); }
+#home .kanshan-unit {
+  width: 84px; height: 128px; padding: 0; border: 0;
+  background: transparent; animation: none;
+}
+#home .kanshan-unit .kanshan-img {
+  position: relative; left: -22px; width: 128px; height: 128px;
+  max-width: none; transform: none; pointer-events: none;
+}
+#home .kanshan-unit:hover, #home .kanshan-unit:focus-visible { transform: scale(1.04); }
+#home .kanshan-unit:focus-visible { outline: 2px solid #8abdf0; outline-offset: 1px; border-radius: 16px; }
+#home .kanshan-unit:focus-visible .kanshan-badge { opacity: 1; transform: translateX(-50%); }
+#home .kanshan-spawn-actor { width: 176px; }
+#home .kanshan-spawn-actor img { width: 176px; height: 176px; }
+#home .role-chip .role-avatar--kanshan,
+#home:not([data-phase="idle"]) .role-chip .role-avatar--kanshan {
+  position: relative; display: block;
+  width: 96px; height: 100px; flex: 0 0 96px; padding: 0;
+  border: 1px solid #dae6f3; border-radius: 14px;
+  background: linear-gradient(150deg, #f6faff, #e8f2fd); overflow: visible;
+  /* Keep only the lower edge clipped; free the other three edges. */
+  clip-path: inset(-200px -200px 0);
+}
+#home .role-chip .role-avatar--kanshan img {
+  --portrait-size: 115.2px;
+  position: absolute; left: 50%; top: auto;
+  bottom: calc(var(--portrait-size) * -.17); z-index: 1;
+  width: var(--portrait-size); height: var(--portrait-size); max-width: none;
+  clip-path: inset(0 0 17% 0);
+  /* The artwork's cropped bottom (83%) is anchored to the frame bottom. */
+  transform: translateX(-50%) scale(1); transform-origin: 50% 83%;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), filter .18s ease;
+}
+#home .role-chip.is-active-turn .role-avatar--kanshan img {
+  transform: translateX(-50%) scale(1.12);
+  filter: drop-shadow(0 3px 6px #1689eb25);
+}
+#home .role-chip .thinking-badge { bottom: 4px; z-index: 1; font-size: 9px; }
+#home .role-chip .thinking-badge[hidden] { display: none; }
+#home .message-avatar--kanshan {
+  position: relative; display: block; width: 44px; height: 46px;
+  flex: 0 0 44px; padding: 0; overflow: visible;
+  border: 1px solid #dae6f3; border-radius: 10px;
+  clip-path: inset(-200px -200px 0);
+}
+#home .message-avatar--kanshan img {
+  position: absolute; left: 50%; top: auto; bottom: -13.6px; width: 80px; height: 80px;
+  max-width: none; transform: translateX(-50%); clip-path: inset(0 0 17% 0);
+}
+#home .role-chip[data-ip-camp] {
+  background: color-mix(in srgb, var(--bubble) 45%, white);
+  border-color: color-mix(in srgb, var(--bubble-ink) 24%, white);
+}
+#home .role-chip[data-ip-camp]:is(.is-active-turn, :hover, :focus-visible, .is-expanded) {
+  background: color-mix(in srgb, var(--bubble) 70%, white);
+  border-color: color-mix(in srgb, var(--bubble-ink) 48%, white);
+}
+#home .role-chip[data-ip-camp] .role-avatar--kanshan,
+#home .chat-message.is-role .message-avatar--kanshan {
+  background: var(--bubble);
+  border-color: color-mix(in srgb, var(--bubble-ink) 24%, white);
+}
+#home .role-chip[data-ip-camp] small,
+#home .role-chip[data-ip-camp]:is(.is-speaking, .is-thinking) small { color: var(--bubble-ink); }
+@media (prefers-reduced-motion: reduce) {
+  #home .role-chip .role-avatar--kanshan img { transition: none; }
+}
