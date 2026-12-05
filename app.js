@@ -75,16 +75,19 @@
   const zhihuExperienceStorageKey = "zhitu-zhihu-experiences";
   const questionSnapshotStorageKey = "zhitu-question-answer-snapshots";
   const questionDashboardStorageKey = "zhitu-question-dashboard-open";
+  const answerSummaryStorageKey = "zhitu-answer-agent-summaries";
   const highVoteThreshold = 1000;
   let currentQuestionId = "question-ai-path";
   let currentExperienceFilter = "all";
   let currentExperienceQuery = "";
   let currentExperienceSort = "score";
-  let detailInsightsCollapsed = false;
   const debatePool = new Set();
   const expandedExperienceIds = new Set();
   const liveQuestionResults = new Map();
   let questionSnapshots = {};
+  let answerSummaries = {};
+  const answerSummaryRequests = new Set();
+  const answerSummaryFailures = new Set();
   let openQuestionDashboards = new Set([currentQuestionId]);
 
   function escapeHtml(value = "") {
@@ -125,9 +128,30 @@
   }
 
   function summarizeExperience(item) {
+    if (item.type === "answer" && answerSummaries[item.id]?.summary) return answerSummaries[item.id].summary;
     const text = String(item.summary || item.content || item.title || "暂无内容").replace(/\s+/g, " ").trim();
     return text.length > 116 ? `${text.slice(0, 116)}…` : text;
   }
+
+  function loadAnswerSummaries() {
+    try { const stored = JSON.parse(window.localStorage.getItem(answerSummaryStorageKey) || "{}"); if (stored && typeof stored === "object") answerSummaries = stored; } catch (error) { /* optional cache */ }
+  }
+  function saveAnswerSummaries() {
+    try { window.localStorage.setItem(answerSummaryStorageKey, JSON.stringify(answerSummaries)); } catch (error) { /* optional cache */ }
+  }
+  async function requestAnswerSummary(item) {
+    if (!item?.id || answerSummaryRequests.has(item.id) || answerSummaries[item.id] || answerSummaryFailures.has(item.id)) return;
+    answerSummaryRequests.add(item.id);
+    try {
+      const response = await fetch("/api/answer-summary", { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ title: item.title, content: item.content }) });
+      const payload = await response.json();
+      if (!response.ok || payload.ok === false) throw new Error(payload.error?.message || "总结服务不可用");
+      answerSummaries[item.id] = { summary: payload.summary, keyPoints: payload.keyPoints || [], suitableFor: payload.suitableFor || "", generatedAt: Date.now() };
+      saveAnswerSummaries();
+    } catch (error) { answerSummaryFailures.add(item.id); }
+    finally { answerSummaryRequests.delete(item.id); renderRanking(currentExperienceFilter); }
+  }
+  function ensureAnswerSummaries(items) { items.slice(0, 10).forEach((item) => void requestAnswerSummary(item)); }
 
   function renderExperienceAvatar(item) {
     const avatarUrl = safeAvatarUrl(item.avatarUrl);
@@ -245,7 +269,7 @@
     const next = { at: Date.now(), value: question.answerCount, likesTotal: answers.reduce((sum, item) => sum + item.likes, 0), highVote: answers.filter((item) => item.likes >= highVoteThreshold).length, label: "刚刚" };
     const previous = snapshots[snapshots.length - 1];
     if (!previous || previous.value !== next.value || previous.likesTotal !== next.likesTotal || Date.now() - Number(previous.at) > 3600000) {
-      questionSnapshots[question.id] = [...snapshots, next].slice(-12);
+      questionSnapshots[question.id] = [...snapshots, next].slice(-730);
       saveQuestionDashboardState();
     }
   }
@@ -273,90 +297,19 @@
     };
   }
 
-  function getWeeklyLikeGrowth(metrics) {
-    const snapshots = [...metrics.snapshots].sort((a, b) => Number(a.at) - Number(b.at));
-    if (!snapshots.length || !Number.isFinite(snapshots[snapshots.length - 1].likesTotal)) return { label: "待积累", rate: null, delta: null };
-    const latest = snapshots[snapshots.length - 1];
-    const weekAgo = snapshots.filter((item) => Number(latest.at) - Number(item.at) >= 7 * 24 * 60 * 60 * 1000).pop();
-    if (weekAgo && Number(weekAgo.likesTotal) > 0) {
-      const delta = latest.likesTotal - weekAgo.likesTotal;
-      return { label: formatSignedLikes(delta), rate: `${delta >= 0 ? "+" : ""}${((delta / weekAgo.likesTotal) * 100).toFixed(1)}%`, delta };
-    }
-    const previous = snapshots.length > 1 ? snapshots[snapshots.length - 2] : null;
-    if (previous && Number.isFinite(previous.likesTotal) && previous.likesTotal > 0) {
-      const delta = latest.likesTotal - previous.likesTotal;
-      return { label: formatSignedLikes(delta), rate: null, delta };
-    }
-    return { label: "待积累", rate: null, delta: null };
-  }
-
   function renderDetailInsights() {
     const question = data.questions.find((item) => item.id === currentQuestionId) || getQuestionById(currentQuestionId);
     if (!question) return;
     const metrics = getQuestionDashboardMetrics(question);
-    const answers = getQuestionExperiences(question.id).filter((item) => item.type === "answer");
-    const comments = getQuestionExperiences(question.id).filter((item) => item.type === "comment");
-    const manual = getQuestionExperiences(question.id).filter((item) => item.addedBy === "user" || item.type === "manual");
-    const likedAnswers = answers.filter((item) => Number.isFinite(item.likes));
-    const averageLikes = likedAnswers.length ? Math.round(likedAnswers.reduce((sum, item) => sum + item.likes, 0) / likedAnswers.length) : null;
-    const weeklyGrowth = getWeeklyLikeGrowth(metrics);
     const setText = (selector, value) => { const node = document.querySelector(selector); if (node) node.textContent = value; };
-    setText("#detailAnswerTotal", metrics.answerCount == null ? "—" : metrics.answerCount);
-    setText("#detailCollectedAnswers", answers.length);
-    setText("#detailHighVoteAnswers", metrics.highVoteAnswers);
-    setText("#detailComments", comments.length);
-    setText("#detailAvgLikes", averageLikes == null ? "—" : formatLikes(averageLikes));
-    setText("#detailTopLikes", metrics.topAnswer ? formatLikes(metrics.topAnswer.likes) : "—");
-    setText("#detailLikesGrowth", weeklyGrowth.label);
-    setText("#detailGrowthRate", weeklyGrowth.rate || "待积累 7 天");
     setText("#rankingSyncLabel", `更新于 ${question.updatedAt || "尚未同步"}`);
-    const trend = document.querySelector("#detailTrendChart");
-    if (trend) trend.innerHTML = buildQuestionTrend(question, metrics);
-    const breakdown = document.querySelector("#detailBreakdown");
-    if (breakdown) {
-      const total = Math.max(answers.length + comments.length + manual.length, 1);
-      const entries = [{ label: "回答", count: answers.length, tone: "answer" }, { label: "精选评论", count: comments.length, tone: "comment" }, { label: "手动添加", count: manual.length, tone: "manual" }];
-      breakdown.innerHTML = entries.map((entry) => `<div class="detail-mix-row"><div><span class="detail-mix-dot detail-mix-dot--${entry.tone}"></span><span>${entry.label}</span><strong>${entry.count}</strong></div><i><em style="width:${Math.round((entry.count / total) * 100)}%"></em></i></div>`).join("");
-    }
-    const panel = document.querySelector("#questionSummaryPanel");
-    const toggle = document.querySelector("#toggleQuestionSummary");
-    panel?.classList.toggle("is-collapsed", detailInsightsCollapsed);
-    if (toggle) { toggle.setAttribute("aria-expanded", String(!detailInsightsCollapsed)); toggle.innerHTML = detailInsightsCollapsed ? "展开 <span>⌄</span>" : "收起 <span>⌃</span>"; }
-  }
-
-  function formatSnapshotLabel(timestamp) {
-    const date = new Date(timestamp);
-    if (Number.isNaN(date.getTime())) return "当前";
-    return `${date.getMonth() + 1}/${date.getDate()}`;
-  }
-
-  function buildQuestionTrend(question, metrics) {
-    const snapshots = metrics.snapshots.length ? metrics.snapshots : [{ at: Date.now(), value: metrics.answerCount ?? metrics.collectedAnswers }];
-    const points = snapshots.slice(-7).map((item) => ({ label: item.label || formatSnapshotLabel(item.at), value: Number(item.value) || 0 }));
-    const width = 360;
-    const height = 96;
-    const padding = { top: 12, right: 10, bottom: 22, left: 10 };
-    const max = Math.max(...points.map((point) => point.value), 1);
-    const min = Math.min(...points.map((point) => point.value), 0);
-    const range = Math.max(max - min, 1);
-    const coords = points.map((point, index) => ({
-      x: points.length === 1 ? width / 2 : padding.left + (index / (points.length - 1)) * (width - padding.left - padding.right),
-      y: padding.top + ((max - point.value) / range) * (height - padding.top - padding.bottom),
-      ...point
-    }));
-    const line = coords.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
-    const area = `${padding.left},${height - padding.bottom} ${line} ${width - padding.right},${height - padding.bottom}`;
-    const circles = coords.map((point) => `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="3.5"></circle>`).join("");
-    const labels = coords.length > 1 ? `<span>${escapeHtml(coords[0].label)}</span><span>${escapeHtml(coords[coords.length - 1].label)}</span>` : `<span>首次同步 · ${escapeHtml(coords[0].label)}</span>`;
-    const helper = metrics.answerCount == null ? "当前接口未提供问题总回答量，暂按已收集回答展示" : points.length > 1 ? "最近 7 次同步的回答量" : "完成更多同步后形成趋势";
-    return `<div class="question-trend"><div class="question-trend-heading"><div><span class="question-dashboard-label">ANSWER VOLUME</span><strong>${metrics.answerCount == null ? metrics.collectedAnswers : metrics.answerCount}</strong><small>${metrics.answerCount == null ? "已收集回答" : "问题回答量"}</small></div><span class="question-trend-helper">${helper}</span></div><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(question.title)}回答量趋势"><polygon points="${area}"></polygon><polyline points="${line}"></polyline>${circles}</svg><div class="question-trend-labels">${labels}</div></div>`;
   }
 
   function renderQuestionDashboard(question) {
     const metrics = getQuestionDashboardMetrics(question);
     const open = openQuestionDashboards.has(question.id);
     const topAnswer = metrics.topAnswer ? `${formatLikes(metrics.topAnswer.likes)} 赞 · ${metrics.topAnswer.title}` : "暂无赞同数据";
-    return `<section class="question-dashboard ${open ? "is-open" : "is-collapsed"}" data-question-dashboard="${escapeHtml(question.id)}"><div class="question-dashboard-header"><div><span class="question-dashboard-label">QUESTION SIGNALS</span><strong>问题数据看板</strong></div><button class="question-dashboard-toggle" type="button" data-toggle-dashboard="${escapeHtml(question.id)}" aria-expanded="${String(open)}">${open ? "收起看板" : "展开看板"} <span>${open ? "⌃" : "⌄"}</span></button></div><div class="question-dashboard-body"><div class="question-dashboard-chart">${buildQuestionTrend(question, metrics)}</div><div class="question-dashboard-stats"><div><strong>${metrics.highVoteAnswers}</strong><span>高赞回答 <small>≥${formatLikes(highVoteThreshold)} 赞</small></span></div><div><strong>${metrics.comments}</strong><span>精选评论 <small>知乎返回</small></span></div><div><strong>${metrics.total}</strong><span>经验总数 <small>回答 + 评论</small></span></div></div><div class="question-dashboard-foot"><span>最高赞回答：${escapeHtml(topAnswer)}</span><span>更新于 ${escapeHtml(question.updatedAt || "尚未同步")}</span></div></div></section>`;
+    return `<section class="question-dashboard ${open ? "is-open" : "is-collapsed"}" data-question-dashboard="${escapeHtml(question.id)}"><div class="question-dashboard-header"><div><span class="question-dashboard-label">QUESTION SIGNALS</span><strong>问题数据看板</strong></div><button class="question-dashboard-toggle" type="button" data-toggle-dashboard="${escapeHtml(question.id)}" aria-expanded="${String(open)}">${open ? "收起看板" : "展开看板"} <span>${open ? "⌃" : "⌄"}</span></button></div><div class="question-dashboard-body"><div class="question-dashboard-stats"><div><strong>${metrics.highVoteAnswers}</strong><span>高赞回答 <small>≥${formatLikes(highVoteThreshold)} 赞</small></span></div><div><strong>${metrics.comments}</strong><span>精选评论 <small>知乎返回</small></span></div><div><strong>${metrics.total}</strong><span>经验总数 <small>回答 + 评论</small></span></div></div><div class="question-dashboard-foot"><span>最高赞回答：${escapeHtml(topAnswer)}</span><span>更新于 ${escapeHtml(question.updatedAt || "尚未同步")}</span></div></div></section>`;
   }
 
   function renderQuestionList() {
@@ -444,12 +397,14 @@
       const heat = Number.isFinite(item.likes) ? Math.max(4, Math.round((item.likes / maxLikes) * 100)) : 3;
       const expanded = expandedExperienceIds.has(item.id);
       const detailText = String(item.content || "").trim();
-      const isSummary = item.contentKind === "summary";
-      const detailLabel = item.type === "comment" ? "查看评论详情" : expanded ? "收起回答详情" : isSummary ? "查看回答摘要" : "查看完整回答";
-      const detailTitle = item.type === "comment" ? "评论内容" : isSummary ? "知乎返回的回答摘要" : "回答正文";
+      const detailLabel = item.type === "comment" ? (expanded ? "收起评论详情" : "查看评论详情") : (expanded ? "收起原文" : "展开原文");
+      const detailTitle = item.type === "comment" ? "评论内容" : "回答原文";
       const detailBlock = expanded ? `<div class="experience-detail"><div class="experience-detail-label">${detailTitle}</div><p>${escapeHtml(detailText || "知乎暂未返回正文，请查看原文。").replace(/\n/g, "<br />")}</p>${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noreferrer">在知乎打开原文 ↗</a>` : ""}</div>` : "";
+      const agent = item.type === "answer" ? answerSummaries[item.id] : null;
+      const kanshan = window.kanshanIP?.image ? window.kanshanIP.image({ kanshan_ip: "scholar" }, "idle", "agent-summary-kanshan") : `<img class="agent-summary-kanshan" src="assets/kanshan/scholar/idle.png" alt="学者型刘看山" draggable="false" />`;
+      const summaryState = agent ? `<div class="agent-summary"><div class="agent-summary-content"><div class="agent-summary-label">AGENT 总结</div><p>${escapeHtml(agent.summary)}</p>${agent.keyPoints?.length ? `<ul>${agent.keyPoints.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>` : ""}${agent.suitableFor ? `<small class="agent-summary-note">适用：${escapeHtml(agent.suitableFor)}</small>` : ""}</div>${kanshan}</div>` : item.type === "answer" && !answerSummaryFailures.has(item.id) ? `<div class="agent-summary is-loading"><div class="agent-summary-content"><div class="agent-summary-label">AGENT 总结</div><p>正在生成 Agent 总结…</p></div>${kanshan}</div>` : item.type === "answer" ? `<div class="agent-summary is-fallback"><div class="agent-summary-content"><div class="agent-summary-label">AGENT 总结暂不可用</div><p>以下为原始摘要：${escapeHtml(summarizeExperience(item))}</p></div>${kanshan}</div>` : `<p class="experience-summary">${escapeHtml(summarizeExperience(item))}</p>`;
       const medal = rank <= 3 ? `<span class="rank-medal rank-medal--${["gold", "silver", "bronze"][rank - 1]}" aria-label="${["金牌", "银牌", "铜牌"][rank - 1]}"><i>${rank}</i></span>` : "";
-      return `<article class="experience-row${rankClass} ${expanded ? "is-expanded" : ""}"><div class="experience-index">${medal}<strong>${String(rank).padStart(2, "0")}</strong></div><div class="experience-avatar experience-avatar--${item.type}">${renderExperienceAvatar(item)}</div><div class="experience-main"><div class="experience-meta"><span class="experience-type experience-type--${item.type}">${escapeHtml(type)}</span><span class="experience-stance">${escapeHtml(stance)}</span><span class="experience-relevance">${escapeHtml(relevanceLabel)}</span></div><div class="experience-author"><strong>${escapeHtml(item.author || "知乎用户")}</strong><span>${escapeHtml(item.sourceLabel || "知乎内容")}${escapeHtml(commentsLabel)}</span></div><h3>${escapeHtml(item.title)}</h3><p class="experience-summary">${escapeHtml(summarizeExperience(item))}</p><div class="experience-heat" aria-label="点赞热度"><i style="width:${heat}%"></i></div><div class="experience-footer"><span class="experience-footer-source">${escapeHtml(item.sourceLabel || "知乎内容")}</span><span class="experience-actions"><button class="experience-detail-button" type="button" data-detail-id="${escapeHtml(item.id)}">${detailLabel} <span>${expanded ? "⌃" : "↘"}</span></button>${sourceAction}<button class="pool-button ${inPool ? "is-added" : ""}" type="button" data-pool-id="${escapeHtml(item.id)}">${inPool ? "已加入辩论池" : "加入辩论池 ＋"}</button></span></div>${detailBlock}</div><div class="experience-likes"><strong>${item.likes == null ? "—" : `♥ ${formatLikes(item.likes)}`}</strong><small>${escapeHtml(likesLabel)}</small></div></article>`;
+      return `<article class="experience-row${rankClass} ${expanded ? "is-expanded" : ""}"><div class="experience-index">${medal}<strong>${String(rank).padStart(2, "0")}</strong></div><div class="experience-avatar experience-avatar--${item.type}">${renderExperienceAvatar(item)}</div><div class="experience-main"><div class="experience-meta"><span class="experience-type experience-type--${item.type}">${escapeHtml(type)}</span><span class="experience-stance">${escapeHtml(stance)}</span><span class="experience-relevance">${escapeHtml(relevanceLabel)}</span></div><div class="experience-author"><strong>${escapeHtml(item.author || "知乎用户")}</strong><span>${escapeHtml(item.sourceLabel || "知乎内容")}${escapeHtml(commentsLabel)}</span></div><h3>${escapeHtml(item.title)}</h3>${summaryState}<div class="experience-heat" aria-label="点赞热度"><i style="width:${heat}%"></i></div><div class="experience-footer"><span class="experience-footer-source">${escapeHtml(item.sourceLabel || "知乎内容")}</span><span class="experience-actions"><button class="experience-detail-button" type="button" data-detail-id="${escapeHtml(item.id)}">${detailLabel} <span>${expanded ? "⌃" : "↘"}</span></button>${sourceAction}<button class="pool-button ${inPool ? "is-added" : ""}" type="button" data-pool-id="${escapeHtml(item.id)}">${inPool ? "已加入辩论池" : "加入辩论池 ＋"}</button></span></div>${detailBlock}</div><div class="experience-likes"><strong>${item.likes == null ? "—" : `♥ ${formatLikes(item.likes)}`}</strong><small>${escapeHtml(likesLabel)}</small></div></article>`;
     }).join("") : `<div class="empty-experience">当前筛选下还没有经验，试试切换标签、清空搜索或手动添加一条。</div>`;
     target.querySelectorAll("[data-detail-id]").forEach((button) => button.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -464,6 +419,7 @@
       updateExperienceInsights();
     }));
     updateExperienceInsights();
+    ensureAnswerSummaries(rows.filter((item) => item.type === "answer"));
   }
 
   function updateExperienceInsights() {
@@ -725,13 +681,6 @@
     });
   }
 
-  function bindDetailInsights() {
-    document.querySelector("#toggleQuestionSummary")?.addEventListener("click", () => {
-      detailInsightsCollapsed = !detailInsightsCollapsed;
-      renderDetailInsights();
-    });
-  }
-
   function bindForms() {
     const questionInput = document.querySelector("#questionInput");
     if (!questionInput) return;
@@ -770,8 +719,9 @@
   loadUserQuestions();
   loadManualExperiences();
   loadZhihuExperiences();
+  loadAnswerSummaries();
   loadQuestionDashboardState();
-  renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); bindQuestionSearch(); bindWarehouseControls(); bindDetailInsights(); showQuestionScreen("list");
+  renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); bindQuestionSearch(); bindWarehouseControls(); showQuestionScreen("list");
   const initialView = window.location.hash.slice(1);
   if (viewNames[initialView]) showView(initialView, false);
 })();

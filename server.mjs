@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,30 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+
+function loadDotEnv(filePath) {
+  try {
+    const source = readFileSync(filePath, "utf8");
+    source.split(/\r?\n/).forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return;
+      const separator = trimmed.indexOf("=");
+      if (separator < 1) return;
+      const key = trimmed.slice(0, separator).trim();
+      let value = trimmed.slice(separator + 1).trim();
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+      if (process.env[key] == null) process.env[key] = value;
+    });
+  } catch (error) {
+    if (error.code !== "ENOENT") console.warn(`读取 .env 失败：${error.message}`);
+  }
+}
+
+loadDotEnv(path.join(projectRoot, ".env"));
 const port = Number(process.env.PORT || 4173);
+const openaiApiKey = String(process.env.OPENAI_API_KEY || "").trim();
+const openaiModel = String(process.env.OPENAI_MODEL || "gpt-4o-mini").trim();
+const openaiBaseUrl = String(process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
 const cliPath = process.env.ZHIHU_CLI_PATH || (
   process.platform === "win32"
     ? path.join(process.env.LOCALAPPDATA || "", "ZhihuCLI", "current", "zhihu-cli.exe")
@@ -131,6 +154,49 @@ function textFrom(...values) {
     if (text) return text;
   }
   return "";
+}
+
+async function readJsonBody(request, maxBytes = 24000) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > maxBytes) throw fail("REQUEST_TOO_LARGE", "回答内容过长，无法生成总结。", 413);
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { throw fail("INVALID_JSON", "请求内容不是有效 JSON。", 400); }
+}
+
+function cleanSummaryPayload(value) {
+  const summary = textFrom(value?.summary).slice(0, 500);
+  const keyPoints = Array.isArray(value?.keyPoints) ? value.keyPoints.map((item) => textFrom(item).slice(0, 180)).filter(Boolean).slice(0, 5) : [];
+  const suitableFor = textFrom(value?.suitableFor).slice(0, 220);
+  if (!summary) throw fail("MODEL_INVALID_RESPONSE", "模型没有返回有效的回答总结。", 502);
+  return { summary, keyPoints, suitableFor };
+}
+
+async function summarizeAnswer(request) {
+  if (!openaiApiKey) throw fail("SUMMARY_NOT_CONFIGURED", "尚未配置 OPENAI_API_KEY，暂时无法生成 Agent 总结。", 503);
+  const body = await readJsonBody(request);
+  const title = ensureQuery(body?.title, "回答标题");
+  const content = textFrom(body?.content);
+  if (content.length < 20) throw fail("INVALID_ANSWER", "回答内容太短，无法生成可靠总结。", 400);
+  const prompt = `请总结下面这条知乎回答。只根据原文，不要补充原文没有的事实。返回严格 JSON，不要 Markdown，不要代码围栏，字段必须是 summary、keyPoints、suitableFor。summary 用 1-2 句话说明核心结论；keyPoints 是 2-4 条关键观点；suitableFor 说明适合什么情况或人群。\n\n回答标题：${title}\n\n回答正文：${content.slice(0, 12000)}`;
+  let response;
+  try {
+    response = await fetch(`${openaiBaseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${openaiApiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: openaiModel, temperature: 0.2, messages: [{ role: "system", content: "你是严谨的中文回答总结 Agent。" }, { role: "user", content: prompt }] })
+    });
+  } catch (error) { throw fail("SUMMARY_NETWORK_ERROR", `总结服务连接失败：${error.message}`, 502); }
+  let payload;
+  try { payload = await response.json(); } catch { throw fail("SUMMARY_INVALID_RESPONSE", "总结服务返回了无法解析的结果。", 502); }
+  if (!response.ok) throw fail("SUMMARY_API_FAILED", payload?.error?.message || "总结服务请求失败。", 502);
+  const raw = payload?.choices?.[0]?.message?.content || "";
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch { throw fail("MODEL_INVALID_RESPONSE", "模型返回格式无法识别。", 502); }
+  return { ok: true, model: openaiModel, ...cleanSummaryPayload(parsed) };
 }
 
 function avatarFrom(item) {
@@ -297,11 +363,12 @@ const server = createServer(async (request, response) => {
   const requestUrl = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
   try {
     if (request.method === "OPTIONS") {
-      response.writeHead(204, { "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" });
+      response.writeHead(204, { "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" });
       response.end();
       return;
     }
-    if (request.method !== "GET") throw fail("METHOD_NOT_ALLOWED", "仅支持 GET 请求。", 405);
+    if (!["GET", "POST"].includes(request.method)) throw fail("METHOD_NOT_ALLOWED", "仅支持 GET 或 POST 请求。", 405);
+    if (request.method === "POST" && requestUrl.pathname === "/api/answer-summary") return sendJson(response, 200, await summarizeAnswer(request));
     if (requestUrl.pathname === "/api/zhihu/questions") return sendJson(response, 200, await getQuestions(requestUrl));
     if (requestUrl.pathname === "/api/zhihu/evidence") return sendJson(response, 200, await getEvidence(requestUrl));
     return serveStatic(request, response, requestUrl.pathname);
