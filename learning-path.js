@@ -170,56 +170,23 @@
     }
     function setStatus(t) { if (statusEl) statusEl.textContent = t; }
 
-    /* ---------- 拖拽 / 平移 / 缩放 ---------- */
-    var drag = null, suppressClick = false;
-    function pt(e) {
-      var r = graph.parentElement.getBoundingClientRect();
-      return { x: (e.clientX - r.left - tx) / scale, y: (e.clientY - r.top - ty) / scale };
-    }
+    /* ---------- 平移 / 缩放（节点不可拖拽，点击查看经验帖） ---------- */
+    var drag = null;
     function findNodeEl(target) { return target.closest ? target.closest('.lp-node') : null; }
     function onDown(e) {
-      var nel = findNodeEl(e.target);
-      if (nel) {
-        var id = nel.getAttribute('data-id');
-        var n = nodes.find(function (x) { return x.id === id; });
-        if (e.target.closest('[data-act="toggle"]')) return; // 勾选完成不拖拽
-        if (!n) return;
-        e.preventDefault();
-        drag = { type: 'node', id: id, dx: pt(e).x - n.x, dy: pt(e).y - n.y, moved: false, sx: e.clientX, sy: e.clientY };
-        nel.classList.add('is-dragging');
-      } else {
-        drag = { type: 'pan', sx: e.clientX, sy: e.clientY, tx: tx, ty: ty };
-      }
+      if (findNodeEl(e.target)) return; // 节点不可拖拽，交给 click 打开经验帖
+      drag = { sx: e.clientX, sy: e.clientY, tx: tx, ty: ty };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     }
     function onMove(e) {
       if (!drag) return;
-      if (drag.type === 'node') {
-        var n = nodes.find(function (x) { return x.id === drag.id; });
-        if (!n) return;
-        if (!drag.moved) {
-          if (Math.abs(e.clientX - drag.sx) < 4 && Math.abs(e.clientY - drag.sy) < 4) return;
-          drag.moved = true;
-        }
-        var p = pt(e);
-        n.x = Math.max(0, p.x - drag.dx); n.y = Math.max(0, p.y - drag.dy);
-        var el = graph.querySelector('[data-id="' + drag.id + '"]');
-        if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
-        svg.innerHTML = linkMarkup();
-      } else {
-        tx = drag.tx + (e.clientX - drag.sx); ty = drag.ty + (e.clientY - drag.sy);
-        applyTransform();
-      }
+      tx = drag.tx + (e.clientX - drag.sx); ty = drag.ty + (e.clientY - drag.sy);
+      applyTransform();
     }
     function onUp() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      if (drag && drag.type === 'node') {
-        var nel = graph.querySelector('.lp-node.is-dragging');
-        if (nel) nel.classList.remove('is-dragging');
-        if (drag.moved) { suppressClick = true; onChange(); }
-      }
       drag = null;
     }
     function onWheel(e) {
@@ -233,7 +200,6 @@
       e.preventDefault();
     }
     function onClick(e) {
-      if (suppressClick) { suppressClick = false; return; }
       var nel = findNodeEl(e.target);
       if (!nel) return;
       var id = nel.getAttribute('data-id');

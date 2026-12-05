@@ -345,6 +345,35 @@ async function getEvidence(url) {
   };
 }
 
+function cleanResource(item) {
+  const rawUrl = String(item.Url || "").trim();
+  if (!rawUrl || !/zhihu\.com\//.test(rawUrl)) return null;
+  const title = String(item.Title || "").replace(/\s+-\s+知乎\s*$/, "").trim();
+  if (!title) return null;
+  const isArticle = String(item.ContentType || "").toLowerCase() === "article";
+  return {
+    type: isArticle ? "文章" : "回答",
+    title,
+    source: `知乎 · ${String(item.AuthorName || "知乎用户")}`,
+    likes: String(item.VoteUpCount == null ? 0 : item.VoteUpCount),
+    url: rawUrl.split("?")[0]
+  };
+}
+
+async function getResources(url) {
+  const query = ensureQuery(url.searchParams.get("query"), "搜索内容");
+  const payload = await runCli(["search", "zhihu", "--query", query, "--count", "10"]);
+  const data = requireSuccess(payload);
+  // 去重（按 url）+ 过滤无效 + 截断；一次最多返回 8 条，保证节点信息面够宽
+  const seen = new Set();
+  const items = (Array.isArray(data.Items) ? data.Items : [])
+    .map(cleanResource)
+    .filter(Boolean)
+    .filter((it) => (seen.has(it.url) ? false : (seen.add(it.url), true)))
+    .slice(0, 8);
+  return { ok: true, source: "zhihu", query, items };
+}
+
 async function serveStatic(request, response, pathname) {
   const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
   const filePath = path.resolve(projectRoot, relativePath);
@@ -371,6 +400,7 @@ const server = createServer(async (request, response) => {
     if (request.method === "POST" && requestUrl.pathname === "/api/answer-summary") return sendJson(response, 200, await summarizeAnswer(request));
     if (requestUrl.pathname === "/api/zhihu/questions") return sendJson(response, 200, await getQuestions(requestUrl));
     if (requestUrl.pathname === "/api/zhihu/evidence") return sendJson(response, 200, await getEvidence(requestUrl));
+    if (requestUrl.pathname === "/api/zhihu/resources") return sendJson(response, 200, await getResources(requestUrl));
     return serveStatic(request, response, requestUrl.pathname);
   } catch (error) {
     sendJson(response, error.status || 500, { ok: false, error: { code: error.code || "SERVER_ERROR", message: error.message || "服务异常。" } });

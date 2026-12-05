@@ -22,8 +22,27 @@
   var PHASE_PALETTE = ['#0f88eb', '#00b96b', '#ff9607', '#7c4dff', '#14b8a6', '#e54d8f', '#f79009', '#86b7fe'];
 
   /* ---------- 学习路径：事件 → 节点的生成规则 ---------- */
-  function addNode(n) { if (path) path.addNode(n); }
+  function addNode(n) {
+    if (!path) return null;
+    var node = path.addNode(n);
+    enrichNode(node);
+    return node;
+  }
   function clearPath() { if (path) { path.clear(); path.setStatus('等待开始讨论…'); } }
+
+  /* 节点生成后自动拉取知乎经验，填充 resources */
+  function enrichNode(node) {
+    if (!node || !node.name) return;
+    var q = String(node.name).split(/[·(（]/)[0].trim();
+    if (!q) return;
+    fetch('/api/zhihu/resources?query=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.items) || !d.items.length) return;
+        if (path) path.updateNode(node.id, { resources: d.items });
+      })
+      .catch(function () { /* 服务未启动或无额度时静默跳过 */ });
+  }
 
   function seedPath(topic) {
     if (!path) return;
@@ -33,7 +52,7 @@
     var root = topic === 'career-grad'
       ? { name: '拆解转岗 / 深造目标', phase: '定位', effort: 2, difficulty: 1, desc: '结合个人背景与现金流约束，确定主攻方向。', deliverable: '明确方向与关键约束' }
       : { name: '明确学习目标与起点', phase: '定位', effort: 3, difficulty: 1, desc: '拆解要解决的问题，确认当前基础与目标之间的差距。', deliverable: '一份目标与差距清单' };
-    path.addNode(root);
+    addNode(root);
     path.setStatus('已结合议题生成路径起点，讨论中会持续生长…');
   }
 
@@ -116,7 +135,7 @@
     graph: byId('lpGraph'),
     empty: byId('lpEmpty'),
     status: byId('lpStatus'),
-    onNodeClick: function (node) { openNodeEdit(node); }
+    onNodeClick: function (node) { openNodeResources(node); }
   });
 
   /* 引擎事件 → 路径实时生长 */
@@ -200,51 +219,28 @@
     } catch (err) { toast('保存失败：本地存储不可用'); }
   }
 
-  /* 节点编辑弹窗 */
-  function openNodeEdit(node) {
+  /* 节点详情弹窗：点开是一排来自知乎的经验帖子 */
+  function openNodeResources(node) {
     if (!node) return;
-    var phases = ['定位', '基础', '机器学习', '大模型', '项目', '实战', '转岗', '深造', '决策', '收尾'];
-    var others = path.getNodes().filter(function (o) { return o.id !== node.id; });
-    var depsHtml = others.length
-      ? '<div class="form-field"><label>前置依赖（箭头来源，可多选）</label><div class="lp-dep-list">' +
-        others.map(function (o) {
-          return '<label class="lp-dep-check"><input type="checkbox" data-dep="' + esc(o.id) + '"' + ((node.deps || []).indexOf(o.id) >= 0 ? ' checked' : '') + '>' + esc(o.name) + '</label>';
-        }).join('') + '</div></div>'
-      : '';
+    var res = node.resources || [];
     var back = document.createElement('div');
     back.className = 'lp-modal-backdrop';
     back.innerHTML =
-      '<div class="lp-modal" role="dialog" aria-modal="true" aria-label="编辑学习节点"><h3>编辑学习节点</h3>' +
-      '<div class="form-field"><label>节点名称</label><input id="lpEditName" value="' + esc(node.name || '') + '"></div>' +
-      '<div class="form-row">' +
-      '<div class="form-field"><label>阶段</label><select id="lpEditPhase">' + phases.map(function (p) { return '<option' + (p === node.phase ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></div>' +
-      '<div class="form-field"><label>难度 (1-5)</label><input id="lpEditDiff" type="number" min="1" max="5" value="' + (node.difficulty || 1) + '"></div>' +
-      '</div>' +
-      '<div class="form-field"><label>预计时长（小时）</label><input id="lpEditEffort" type="number" min="0" step="1" value="' + (node.effort || 0) + '"></div>' +
-      '<div class="form-field"><label>学习内容说明</label><textarea id="lpEditDesc">' + esc(node.desc || '') + '</textarea></div>' +
-      '<div class="form-field"><label>交付物 / 验收标准</label><input id="lpEditDv" value="' + esc(node.deliverable || '') + '"></div>' + depsHtml +
-      '<div class="lp-modal-actions">' +
-      '<button type="button" class="lp-del" id="lpEditDel">删除</button>' +
-      '<div style="display:flex; gap:10px"><button type="button" class="profile-skip" id="lpEditCancel">取消</button><button type="button" class="profile-submit" id="lpEditSave">保存</button></div>' +
-      '</div></div>';
+      '<div class="lp-modal" role="dialog" aria-modal="true" aria-label="节点经验帖"><h3>' + esc(node.name || '节点') + '</h3>' +
+      '<div class="lp-node-meta" style="margin:2px 0 12px"><span class="lp-chip">难度 <b>' + esc(node.difficulty || 1) + '/5</b></span>' +
+      '<span class="lp-chip">≈ <b>' + esc(node.effort || 0) + '</b> 小时</span></div>' +
+      '<div class="lp-res-title">来自知乎的经验帖子</div>' +
+      '<div class="lp-res-list">' + (res.map(function (r) {
+        var t = r.type || '回答';
+        return '<a class="lp-res-item" href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' +
+          '<span class="lp-res-type">' + esc(t) + '</span>' +
+          '<span class="lp-res-name">' + esc(r.title) + '</span>' +
+          '<span class="lp-res-small">' + esc(r.source) + ' · ♥ ' + esc(r.likes) + '</span></a>';
+      }).join('') || '<div class="lp-res-empty">暂未拉取到知乎经验，讨论推进中会持续补充。</div>') + '</div>' +
+      '<div class="lp-modal-actions"><button type="button" class="profile-skip" id="lpResClose">关闭</button></div></div>';
     document.body.append(back);
     function close() { back.remove(); }
-    byId('lpEditCancel').addEventListener('click', close);
-    byId('lpEditSave').addEventListener('click', function () {
-      var deps = [];
-      back.querySelectorAll('[data-dep]:checked').forEach(function (c) { deps.push(c.getAttribute('data-dep')); });
-      path.updateNode(node.id, {
-        name: byId('lpEditName').value.trim() || node.name,
-        phase: byId('lpEditPhase').value,
-        difficulty: Number(byId('lpEditDiff').value) || 1,
-        effort: Number(byId('lpEditEffort').value) || 0,
-        desc: byId('lpEditDesc').value.trim(),
-        deliverable: byId('lpEditDv').value.trim(),
-        deps: deps
-      });
-      close();
-    });
-    byId('lpEditDel').addEventListener('click', function () { path.removeNode(node.id); close(); });
+    byId('lpResClose').addEventListener('click', close);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
   }
 
