@@ -51,7 +51,7 @@ const council = { live: true, matched: true, roles, sources, posts: sources,
     r.fulfill({ json: { ok: true, jobId: id } });
   });
   try {
-    await page.goto('http://127.0.0.1:4173');
+    await page.goto(process.env.TEST_URL || 'http://127.0.0.1:4173');
     assert.equal(await page.locator('#modeSwitch').isVisible(), true);
     const distinctCamps = await page.evaluate(() => {
       const roles = Array.from({ length: 4 }, (_, i) => ({ id: `test${i}`, name: '理性派', kanshan_ip: 'scholar' }));

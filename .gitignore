@@ -4,6 +4,8 @@ node_modules
 !.env.example
 /scratch/
 /scratch-*.log
+/server.log
+/server.err.log
 .setup/zhihu-cli/extracted/zhihu/scripts/run.ps1
 .setup/zhihu-cli/extracted/zhihu/scripts/run.sh
 .setup/zhihu-cli/extracted/zhihu/scripts/setup.ps1

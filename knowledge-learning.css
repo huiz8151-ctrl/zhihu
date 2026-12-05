@@ -46,8 +46,8 @@
   background-size: 22px 22px, auto, auto, auto; }
 
 .kg-graph { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.kg-node { position: absolute; width: 200px; min-height: 118px; padding: 12px 14px 12px; box-sizing: border-box; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 4px 14px rgba(18,25,38,.07); cursor: grab; user-select: none; -webkit-user-select: none; }
-.kg-node:hover { box-shadow: 0 8px 22px rgba(18,25,38,.12); }
+.kg-node { position: absolute; width: 200px; min-height: 118px; padding: 12px 14px 12px; box-sizing: border-box; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 4px 14px rgba(18,25,38,.07); cursor: grab; user-select: none; -webkit-user-select: none; transition: box-shadow .16s ease; }
+.kg-node:hover { box-shadow: 0 10px 24px rgba(18,25,38,.13); }
 .kg-node.dragging { cursor: grabbing; box-shadow: 0 12px 30px rgba(18,25,38,.18); z-index: 5; }
 .kg-node.is-done { background: rgba(244,252,247,.97); }
 .kg-node.is-done .node-name { color: #059862; }
@@ -101,11 +101,18 @@ svg.edges path { fill: none; stroke: #bcc8d6; stroke-width: 2; }
 .sec h4 { margin: 0 0 6px; font-size: 12px; color: #9aa1aa; text-transform: uppercase; letter-spacing: .04em; }
 .sec p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--ink); }
 .dep-chip { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; font-size: 12px; color: var(--green); background: var(--mint); border: 0; border-radius: 6px; cursor: pointer; }
-.res { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin-bottom: 8px; background: var(--paper); border-radius: 8px; }
+.res { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--paper); border-radius: 8px; }
+.res-check { flex: 0 0 auto; padding-top: 1px; }
+.res-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.res-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .res .rtype { font-size: 10px; color: var(--green); font-weight: 700; }
 .res strong a { font-size: 13px; color: var(--ink); text-decoration: none; }
 .res strong a:hover { color: var(--green); }
 .res small { font-size: 11px; color: var(--muted); }
+.res.is-done .res-main { opacity: .55; }
+.res.is-done strong a { text-decoration: line-through; color: var(--muted); }
+.res-del { flex: 0 0 auto; border: 0; background: none; color: #c0c6cd; font: 500 16px/1 Inter, "PingFang SC", sans-serif; cursor: pointer; padding: 0 2px; line-height: 18px; border-radius: 6px; }
+.res-del:hover { color: #d54343; background: #fff0f0; }
 .detail-actions { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
 .detail-actions .btn { flex: 1; min-width: 90px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); font: 13px var(--sans); cursor: pointer; }
 .btn-blue { border-color: transparent !important; background: var(--green) !important; color: #fff !important; font-weight: 600; }
