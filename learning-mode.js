@@ -79,13 +79,15 @@
       modeSwitch.classList.add('is-locked');
       if (mode === 'learning' && path) {
         panel.hidden = false;
-        if (ses) seedPath(ses.topic);
+        if (state.council?.live) { clearPath(); path.setStatus('知识节点将在经验讨论中生成'); }
+        else if (ses) seedPath(ses.topic);
       } else {
         panel.hidden = true;
       }
       return;
     }
     if (mode !== 'learning' || !path || !ses) return;
+    if (state.council?.live) return;
     if (type === 'supplement') {
       var goal = ses.user_context && ses.user_context.goal;
       if (goal && goal !== lastGoal) {
@@ -116,7 +118,11 @@
     graph: byId('lpGraph'),
     empty: byId('lpEmpty'),
     status: byId('lpStatus'),
-    onNodeClick: function (node) { openNodeEdit(node); }
+    onNodeClick: function (node) {
+      if (node.sourceIds?.length) window.zhituHome.showLearningSources(node);
+      else openNodeEdit(node);
+    },
+    onNodeEdit: openNodeEdit
   });
 
   /* 引擎事件 → 路径实时生长 */
@@ -135,6 +141,9 @@
     modeSwitch.querySelectorAll('.mode-option').forEach(function (b) { b.classList.toggle('is-active', b.dataset.mode === mode); });
     var homeEl = document.getElementById('home');
     if (homeEl) homeEl.dataset.mode = mode;
+    document.querySelectorAll('#starterQuestions [data-example-mode]').forEach(function (button) {
+      button.hidden = button.dataset.exampleMode !== mode;
+    });
   }
   /* 拨块按下时轻微拉伸，松开后弹性拨过去 */
   modeSwitch.addEventListener('pointerdown', function () { if (!modeLocked) modeSwitch.classList.add('is-pressing'); });
@@ -187,7 +196,7 @@
           id: n.id, name: n.name, phase: 'p' + (phaseMap[p] + 1),
           effort: Number(n.effort) || 1, difficulty: Number(n.difficulty) || 1, done: !!n.done,
           desc: n.desc || '', deliverable: n.deliverable || '',
-          deps: (n.deps || []).slice(), resources: (n.resources || [])
+          deps: (n.deps || []).slice(), resources: (n.resources || []), sourceIds: (n.sourceIds || []).slice()
         };
       })
     };
@@ -252,12 +261,13 @@
   async function startIntake(token) {
     activeToken = token;
     var rt = runtime();
+    if (rt?.state.council?.live) return window.zhituLearningLive.startIntake(rt, token);
     var qs = (rt && rt.state && rt.state.intakeQueue) ? rt.state.intakeQueue.slice() : [];
     if (!qs.length) { return window.zhituHome.launchFirstRound(token, true); }
 
     return new Promise(function (resolve) {
       var fields = qs.map(function (q, idx) {
-        var opts = (q.choices || []).filter(function (c) { return c !== '跳过' && c !== '不确定'; });
+        var opts = window.ZhituHostResponse.normalizeChoices(q.choices).filter(function (c) { return !window.ZhituHostResponse.isSkipChoice(c); });
         return '<div class="profile-field"><span class="profile-field-label">' + esc(q.text) + '</span>' +
           '<div class="profile-opts">' + opts.map(function (c) {
             return '<button type="button" class="profile-opt" data-field="' + idx + '" data-value="' + esc(c) + '">' + esc(c) + '</button>';
@@ -326,6 +336,8 @@
     getMode: function () { return mode; },
     setMode: setMode,
     startIntake: startIntake,
+    consumeMessage: function (message) { if (isActive()) window.zhituLearningLive?.consumeMessage(runtime(), path, message); },
+    finish: function (summary) { if (isActive() && summary.nodes) window.zhituLearningLive.finish(runtime(), path, summary.nodes); },
     clearPath: clearPath,
     path: function () { return path; }
   };

@@ -25,7 +25,7 @@ const { pathToFileURL } = require('node:url');
     assert.ok(Object.values(g).every(Boolean), JSON.stringify(g));
   };
   try {
-    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href + '?demo=1');
     await page.fill('#discussionInput', '工作三年遇到瓶颈，脱产读研还是边工作边转岗 AI 方向？');
     await page.click('#sendDiscussion');
     await page.waitForSelector('#home[data-phase="awaiting-start"]', { timeout: 20000 });

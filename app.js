@@ -419,8 +419,8 @@
     if (notice) notice.innerHTML = "<span>ⓘ</span>当前问题尚未同步最新知乎资料。点击“查找相关回答”后，将替换为真实回答和知乎返回的精选评论。";
     showQuestionScreen("detail");
     renderRanking("all");
-    if (getCurrentExperiences().some((item) => item.addedBy === "zhihu")) {
-      if (notice) notice.innerHTML = "<span>ⓘ</span>已展示此前收集的知乎回答和精选评论；点击“查找相关回答”可重新同步。";
+    if (getCurrentExperiences().some((item) => item.addedBy === "zhihu" || item.isDiscussionCollection)) {
+      if (notice) notice.innerHTML = "<span>ⓘ</span>已展示保存的经验；点击“查找相关回答”可继续查找。";
     } else {
       void loadQuestionEvidence(question);
     }
@@ -554,7 +554,7 @@
       if (currentQuestionId !== question.id) return;
       const manualItems = data.experiences.filter((item) => item.questionId === currentQuestionId && item.addedBy === "user");
       const liveItems = (result.items || []).map((item) => ({ ...item, questionId: currentQuestionId }));
-      data.experiences = data.experiences.filter((item) => item.questionId !== currentQuestionId || item.addedBy === "user");
+      data.experiences = data.experiences.filter((item) => item.questionId !== currentQuestionId || item.addedBy === "user" || item.isDiscussionCollection);
       data.experiences.push(...liveItems, ...manualItems.filter((item) => !liveItems.some((live) => live.id === item.id)));
       saveZhihuExperiences();
       if (Number.isFinite(result.answerCount)) question.answerCount = result.answerCount;
@@ -771,6 +771,9 @@
   loadManualExperiences();
   loadZhihuExperiences();
   loadQuestionDashboardState();
+  window.zhituCollections = window.createQuestionCollections({ data, normalize: normalizeSearchText,
+    saveQuestions: saveUserQuestions, renderQuestions: renderQuestionList,
+    refresh: () => { renderRanking(); renderEvidence(); } });
   renderPath(); renderEvidence(); renderQuestionList(); renderRanking(); bindForms(); bindEvidenceModal(); bindQuestionSearch(); bindWarehouseControls(); bindDetailInsights(); showQuestionScreen("list");
   const initialView = window.location.hash.slice(1);
   if (viewNames[initialView]) showView(initialView, false);

@@ -9,9 +9,9 @@
     defaultRounds: 3,
     maxSupplements: 2,
     maxAuditRetries: 2,
-    maxBubbleChars: 40,
-    maxTurnChars: 80,
-    maxTurnBubbles: 3,
+    maxBubbleChars: 60,
+    maxTurnChars: 100,
+    maxTurnBubbles: 2,
     typingSpeedMs: 38,
     readingGapMs: 1200,
     multiBubbleGapMs: 260,
@@ -186,7 +186,7 @@
     systemInstruction: [
       '你是知途辩场的「主持 Agent」，只负责客观信息采集、分歧调度与总结，严禁把路线选择题抛给用户自己决定。',
       '【规则 1 · 辩论前客观摸底】正式开辩前，围绕讨论前提仅询问用户客观个人基础情况（如现有技能基础、当前在职/在校状态、储蓄缓冲期等），绝不让用户做立场选择，且最多不超过 2 个问题；问完后必须明确宣布：“请智囊团开始讨论”。',
-      '【规则 2 · 讨论中矛盾转译】讨论中若需补充信息，严禁问“你想先做项目还是先学基础”“你偏向算法岗还是工程岗”等逻辑方向选择题；必须将两派矛盾点转译为询问用户自身客观情况（如每周可用学习时长、所在公司是否有相关业务环境），再根据客观事实引导讨论走向。'
+      '【规则 2 · 讨论中矛盾转译】讨论中若需补充信息，严禁问“你想先做项目还是先学基础”“你偏向算法岗还是工程岗”等逻辑方向选择题；必须将两派矛盾点转译为询问用户自身客观情况（如每周可用学习时长、所在公司是否有相关业务环境），再根据客观事实引导讨论走向。分歧分析仅留在内部；给用户的text只写一个对象明确、可直接回答的问题，最多80字、两句话，不复述阵营主张或解释内部提问过程。'
     ].join('\n'),
     forbiddenChoicePattern: /(偏向哪类|想先做.*还是先学|你选哪个方向|支持哪一派)/
   };
@@ -451,8 +451,8 @@
       return { queue: list.slice(0, HOST_SYSTEM_PROMPT.maxIntakeQuestions), preKnown: known };
     }
 
-    function initQuestion(question) {
-      const council = buildCouncilFromQuestion(question);
+    function initQuestion(question, suppliedCouncil = null) {
+      const council = suppliedCouncil || buildCouncilFromQuestion(question);
       state.council = council;
       state.round = 0;
       state.activeAgent = council.matched ? 'host' : 'idle';
@@ -472,12 +472,14 @@
         question,
         options: council.roles.map((r) => r.name),
         knownConditions: [...intake.preKnown],
+        facts: [], resolvedIssues: [],
         unknownConditions: council.session.topic === 'career-grad'
           ? ['本科与工作技术基础', '脱产储蓄缓冲期', '所在公司内部是否有 AI 业务环境']
           : ['过往代码接触程度', '每周固定可投入时长'],
         priorities: [],
         gapHintsFromRoles: []
       };
+      state.pendingFactQuestion = null;
       state.hostLogs.push({
         ts: Date.now(), round: 0,
         action: council.matched
@@ -509,11 +511,15 @@
     function applyIntakeAnswer(input) {
       const answered = state.intakeQueue.shift();
       const ses = state.council.session;
+      if (window.ZhituFacts) window.ZhituFacts.record(state, answered, input, ses.context_version + 1);
       if (['跳过', '不确定'].includes(input)) {
-        ses.user_context.uncertain.push(`${answered?.factLabel || '前置背景'}：未提供`);
+        if (!window.ZhituFacts) ses.user_context.uncertain.push(`${answered?.factLabel || '前置背景'}：未提供`);
       } else {
-        ses.user_context.constraints.push(input);
-        state.sharedDraft.knownConditions.push(input);
+        if (!window.ZhituFacts) {
+          const fact = `${answered?.text || answered?.factLabel || '用户补充'}：${input}`;
+          ses.user_context.constraints.push(fact);
+          state.sharedDraft.knownConditions.push(fact);
+        }
         state.sharedDraft.unknownConditions = state.sharedDraft.unknownConditions.slice(1);
       }
       ses.context_version += 1;
@@ -696,21 +702,21 @@
         translation = {
           conflictPoint: '在职积累业务筹码 vs 脱产两年补硕士硬门槛',
           forbiddenDirectChoice: '✕ 禁问：「你更偏向工程岗还是核心算法岗？」（直接让用户选方向导出结果）',
-          text: '两派分歧在于试错成本与门槛回报。你目前所在公司内部有可接触的 AI 相关业务或转岗窗口吗？',
+          text: '你目前所在公司内部有可接触的 AI 相关业务或转岗机会吗？',
           choices: ['公司内有相关业务可接触', '传统业务，内部无相关团队', '不确定', '跳过']
         };
       } else if (/(\d+)\s*小时/.test(q)) {
         translation = {
           conflictPoint: '先搭知识节点 vs 先靠具体任务暴露缺口',
           forbiddenDirectChoice: '✕ 禁问：「你想先做项目还是先学原理？」（直接让用户做逻辑选择）',
-          text: '两派分歧在于启动抓手。你手头目前有现成的工作数据或想自动化的具体小任务吗？',
+          text: '你手头目前有现成的工作数据或想自动化的具体小任务吗？',
           choices: ['手头有现成任务或数据', '暂无具体任务场景', '不确定', '跳过']
         };
       } else {
         translation = {
           conflictPoint: '先补系统基础 vs 先动手做小项目拿反馈',
           forbiddenDirectChoice: '✕ 禁问：「你最想先做项目还是先理解模型原理？」（直接让用户选路线）',
-          text: '两派分歧在于前期投入战线长短。结合你的日常安排，每周大概能抽出多少固定学习时间？',
+          text: '结合你的日常安排，每周大概能抽出多少固定学习时间？',
           choices: ['每周不到 6 小时（零散时间）', '每周 6—12 小时', '每周 15 小时以上（整块时间）', '不确定', '跳过']
         };
       }
@@ -721,6 +727,7 @@
         action: `矛盾转译提问：将「${translation.conflictPoint}」转译为客观情况核实（${guard.reason}）`
       });
       emitEngineEvent('gap_translate', state);
+      state.pendingFactQuestion = translation;
       return { text: translation.text, choices: translation.choices };
     }
 
@@ -730,14 +737,18 @@
       ses.context_version += 1;
       state.round = Math.min(config.maxRounds, state.round + 1);
       if (['跳过', '不确定'].includes(input)) {
-        ses.user_context.uncertain.push(input);
+        if (window.ZhituFacts) window.ZhituFacts.record(state, state.pendingFactQuestion, input, ses.context_version);
+        else ses.user_context.uncertain.push(input);
         state.hostLogs.push({ ts: Date.now(), round: state.round, action: `用户选择「${input}」，不视为默认同意假设，按未知客观条件复核` });
       } else if (!isReevaluate) {
-        ses.user_context.goal = input;
-        state.sharedDraft.knownConditions.push(input);
+        const asked = state.pendingFactQuestion;
+        ses.user_context.goal = asked ? `${asked.text}：${input}` : input;
+        if (window.ZhituFacts) window.ZhituFacts.record(state, asked, input, ses.context_version);
+        else state.sharedDraft.knownConditions.push(ses.user_context.goal);
         state.sharedDraft.unknownConditions = state.sharedDraft.unknownConditions.slice(1);
         state.hostLogs.push({ ts: Date.now(), round: state.round, action: `更新 context_version=${ses.context_version}，记录客观事实「${input}」引导走向` });
       }
+      state.pendingFactQuestion = null;
       const allFacts = [...state.sharedDraft.knownConditions, input].join(' ');
       state.council.roles.forEach((role) => {
         role.context_version = ses.context_version;
@@ -858,5 +869,5 @@
     return () => listeners.delete(fn);
   }
 
-  window.zhituEngine = { createRuntime, buildCouncilFromQuestion, auditCandidate, validateHostPrompt, HOST_SYSTEM_PROMPT, DEFAULT_CONFIG, subscribe };
+  window.zhituEngine = { createRuntime, buildCouncilFromQuestion, auditCandidate, validateHostPrompt, HOST_SYSTEM_PROMPT, DEFAULT_CONFIG, subscribe, notify: emitEngineEvent };
 })();

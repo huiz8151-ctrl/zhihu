@@ -3,7 +3,7 @@
   'use strict';
 
   var NODE_W = 218;
-  var NODE_H = 104;
+  var NODE_H = 156;
   var V_GAP = 44;
   var ARROW = 16;
 
@@ -32,9 +32,19 @@
     /* ---------- 布局 ---------- */
     function autoPlace(node, index) {
       if (node.x == null || node.y == null) {
-        var prev = index > 0 ? nodes[index - 1] : null;
-        node.x = 24;
-        node.y = prev && prev.y != null ? prev.y + NODE_H + V_GAP : 24;
+        var memo = {}, visiting = {};
+        function depth(n) {
+          if (memo[n.id] != null) return memo[n.id];
+          if (visiting[n.id]) return 0;
+          visiting[n.id] = true;
+          var deps = (n.deps || []).map(id => nodes.find(p => p.id === id)).filter(Boolean);
+          var level = deps.length ? Math.max.apply(null, deps.map(depth)) + 1 : 0;
+          delete visiting[n.id]; memo[n.id] = level; return level;
+        }
+        var level = depth(node);
+        var siblings = nodes.filter(n => depth(n) === level);
+        node.x = 24 + siblings.indexOf(node) * (NODE_W + 28);
+        node.y = 24 + level * (NODE_H + V_GAP);
       }
       return node;
     }
@@ -65,8 +75,9 @@
         '<div class="lp-node-bar"><span class="lp-node-phase" style="background:' + colorFor(n.phase) + '">' + esc(n.phase || '阶段') + '</span>' +
         '<button class="lp-node-done" data-act="toggle" type="button"><input type="checkbox"' + (n.done ? ' checked' : '') + '>完成</button></div>' +
         '<span class="lp-node-name">' + esc(n.name) + '</span>' +
-        '<div class="lp-node-meta"><span class="lp-chip">难度 <b>' + esc(n.difficulty || 1) + '/5</b></span>' +
-        '<span class="lp-chip">≈ <b>' + esc(n.effort || 0) + '</b> 小时</span></div>' +
+        '<div class="lp-node-meta">' + (n.sourceIds?.length
+          ? '<span class="lp-chip">' + n.sourceIds.length + ' 篇经验依据</span><button type="button" data-act="edit">编辑</button>'
+          : '<span class="lp-chip">难度 <b>' + esc(n.difficulty || 1) + '/5</b></span><span class="lp-chip">≈ <b>' + esc(n.effort || 0) + '</b> 小时</span>') + '</div>' +
         (n.desc ? '<div class="lp-node-desc">' + esc(n.desc) + '</div>' : '') +
         '</div>';
     }
@@ -176,7 +187,7 @@
       if (nel) {
         var id = nel.getAttribute('data-id');
         var n = nodes.find(function (x) { return x.id === id; });
-        if (e.target.closest('[data-act="toggle"]')) return; // 勾选完成不拖拽
+        if (e.target.closest('[data-act]')) return;
         if (!n) return;
         e.preventDefault();
         drag = { type: 'node', id: id, dx: pt(e).x - n.x, dy: pt(e).y - n.y, moved: false, sx: e.clientX, sy: e.clientY };
@@ -232,6 +243,7 @@
       if (!nel) return;
       var id = nel.getAttribute('data-id');
       if (e.target.closest('[data-act="toggle"]')) { toggleDone(id); return; }
+      if (e.target.closest('[data-act="edit"]')) { cfg.onNodeEdit?.(nodes.find(n => n.id === id)); return; }
       cfg.onNodeClick && cfg.onNodeClick(nodes.find(function (x) { return x.id === id; }), id);
     }
     graph.style.touchAction = 'none';

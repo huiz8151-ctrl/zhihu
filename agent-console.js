@@ -63,6 +63,7 @@
       ${hostPromptCard}
       <div class="ac-card">
         <h3><span>多 Agent 实时调度链路</span><span class="ac-tag ac-tag--info">前置摸底 ${st.intakeAskedCount}/${spec.maxIntakeQuestions || 2} · 条件 v${ses.context_version} · 第 ${st.round}/${st.config.maxRounds} 轮</span></h3>
+        <p class="ac-kv">${st.council.live ? '知乎实时经验 · DeepSeek 模型生成与审核 · 控制台参数随请求生效' : '本地演示素材与脚本'}</p>
         <div class="ac-pipeline">
           <div class="ac-node ${act === 'host' ? 'is-active' : ''}"><strong>主持 Agent</strong>节奏 · 缺口提问 · 总结</div>
           <span class="ac-arrow">→</span>
@@ -148,12 +149,12 @@
           <span>02/04 发布前后台审核流水线（前台仅展示过审定稿）</span>
           <span><span class="ac-tag ac-tag--pass">放行 ${passed}</span><span class="ac-tag ac-tag--fail">退回重生成 ${rejected}</span></span>
         </h3>
-        <p class="ac-kv">硬性指标：单气泡 ≤ <b>${st.config.maxBubbleChars}</b> 字 · 单次发言总计 ≤ <b>${st.config.maxTurnChars}</b> 字 · 最多 <b>${st.config.maxTurnBubbles || 3}</b> 条 · 禁止角色盘问用户 / 冒充经历 / 无依据倒戈。</p>
+        <p class="ac-kv">硬性指标：单气泡 ≤ <b>${st.config.maxBubbleChars}</b> 字 · 单次发言总计 ≤ <b>${st.config.maxTurnChars}</b> 字 · 最多 <b>${st.config.maxTurnBubbles || 2}</b> 条 · 禁止角色盘问用户 / 冒充经历 / 无依据倒戈。</p>
       </div>
       ${logs.length ? logs.slice().reverse().map((item) => `
         <div class="ac-log-item ${item.passed ? 'is-passed' : 'is-rejected'}">
           <div>
-            <span class="ac-tag ${item.passed ? 'ac-tag--pass' : 'ac-tag--fail'}">${item.passed ? '✓ 审核通过并进入打字队列' : '✕ 拦截退回重生成'}</span>
+            <span class="ac-tag ${item.passed ? 'ac-tag--pass' : 'ac-tag--fail'}">${item.passed ? (item.reviewConfirmed ? '✓ 已独立复核，维持判断' : item.quiet ? '✓ 无新贡献，本次不发言' : '✓ 审核通过并进入打字队列') : item.outcome === 'context-needed' ? '待澄清用户事实' : '✕ 未通过审核'}</span>
             <b>${esc(item.roleName)}</b> · 第 ${item.round} 轮 · 候选第 ${item.attempt} 稿
             ${item.stats ? `<small style="color:#7c8da0">（${item.stats.bubbleCount} 条 | 单条最长 ${item.stats.maxSingle} 字 | 总计 ${item.stats.totalChars} 字）</small>` : ''}
           </div>
@@ -161,6 +162,7 @@
           ${!item.passed && item.issues?.length ? item.issues.map((iss) => `
             <div class="ac-kv" style="color:#c53b27">↳ <b>[${esc(iss.rule)}]</b> ${esc(iss.detail)} → <i>退回要求：${esc(iss.fix)}</i></div>
           `).join('') : ''}
+          ${item.suggestions?.length ? `<details class="ac-kv"><summary>可选润色 ${item.suggestions.length} 项（不阻断发布）</summary>${item.suggestions.map(iss => `<p>${esc(iss.detail)}${iss.fix ? `：${esc(iss.fix)}` : ''}</p>`).join('')}</details>` : ''}
         </div>
       `).join('') : '<div class="ac-card"><p class="ac-kv">暂无候选审核记录。可发起讨论，或点击右上角「演练违规草稿拦截」立即体验审核 Agent 拦截链路。</p></div>'}
     `;
@@ -186,7 +188,7 @@
           </div>
           <div class="ac-control-row">
             <span>单次发言总字数：<b><span id="valMaxTurn">${cfg.maxTurnChars}</span> 字</b></span>
-            <input type="range" min="50" max="120" step="5" value="${cfg.maxTurnChars}" data-cfg-num="maxTurnChars" />
+            <input type="range" min="60" max="120" step="5" value="${cfg.maxTurnChars}" data-cfg-num="maxTurnChars" />
           </div>
           <div class="ac-control-row">
             <span>角色间目标阅读空隙：<b><span id="valReadGap">${cfg.readingGapMs}</span> ms</b></span>
@@ -231,6 +233,7 @@
           <h2 id="acDrawerTitle">多 Agent 协同、权限隔离与审核后台</h2>
         </div>
         <div class="ac-header-actions">
+          <button type="button" class="ac-probe-btn" data-ac-action="export">导出审核记录</button>
           <button type="button" class="ac-probe-btn" data-ac-action="probe">⚡ 演练违规草稿拦截</button>
           <button type="button" class="ac-close-btn" data-ac-action="close" aria-label="关闭多 Agent 后台">×</button>
         </div>
@@ -261,6 +264,17 @@
     const btn = e.target.closest('button');
     if (!btn) return;
     if (btn.dataset.acAction === 'close') setConsoleOpen(false);
+    if (btn.dataset.acAction === 'export') {
+      const st = getRuntime()?.state;
+      if (!st) return;
+      const payload = { question: st.council?.session.question, facts: st.sharedDraft?.facts || [],
+        resolvedIssues: st.sharedDraft?.resolvedIssues || [], config: st.config,
+        published: st.publishedMessages, auditLogs: st.auditLogs, hostLogs: st.hostLogs };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a'); link.href = url;
+      link.download = `discussion-audit-${Date.now()}.json`; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
     if (btn.dataset.acAction === 'probe') {
       const rt = getRuntime();
       if (rt) { activeTab = 'audit'; rt.simulateAuditProbe(); renderDrawer(); }

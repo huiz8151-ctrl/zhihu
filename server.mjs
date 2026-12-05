@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import './server/config.mjs';
+import { discussionApi } from './server/discussion-api.mjs';
 import { createReadStream } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -68,7 +70,11 @@ function parseCliOutput(stdout, stderr, exitCode) {
   const output = stdout.trim();
   if (exitCode !== 0) {
     let detail = stderr.trim();
-    try { detail = JSON.parse(output)?.error?.message || detail; } catch { /* use stderr */ }
+    try {
+      const parsed = JSON.parse(output);
+      detail = parsed?.error?.message || parsed?.Message || detail;
+      if (parsed.Code === 30002) throw fail('ZHIHU_QUOTA_EXCEEDED', '知乎接口额度已用尽，请在额度恢复后重试。', 429);
+    } catch (error) { if (error.code === 'ZHIHU_QUOTA_EXCEEDED') throw error; }
     throw fail("ZHIHU_CLI_FAILED", detail || "知乎 CLI 调用失败。", 502);
   }
   try { return JSON.parse(output); } catch {
@@ -111,6 +117,7 @@ function runCli(args, timeoutMs = 30000) {
 }
 
 function requireSuccess(payload) {
+  if (payload?.Code === 30002) throw fail('ZHIHU_QUOTA_EXCEEDED', '知乎接口额度已用尽，请在额度恢复后重试。', 429);
   if (!payload || payload.Code !== 0 || payload.Message !== "success") {
     throw fail("ZHIHU_API_FAILED", payload?.Message || "知乎接口返回失败。", 502);
   }
@@ -119,6 +126,7 @@ function requireSuccess(payload) {
 
 function numberFrom(...values) {
   for (const value of values) {
+    if (value === null || value === undefined || value === '') continue;
     const number = typeof value === "number" ? value : Number(String(value ?? "").replace(/[,，]/g, ""));
     if (Number.isFinite(number)) return number;
   }
@@ -163,16 +171,16 @@ function normalizeSearchItem(item, questionId, questionTitle) {
     questionId: questionTitle,
     type: "answer",
     source: "zhihu",
-    tag: "高赞回答",
+    tag: "知乎回答",
     title: String(item.Title || "知乎回答"),
     content: textFrom(item.ContentText, item.Summary),
     summary: textFrom(item.Summary, item.ContentText),
-    contentKind: textFrom(item.ContentText) ? "text" : "summary",
+    contentKind: textFrom(item.ContentText) ? "partial" : "summary",
     author: String(item.AuthorName || "知乎用户"),
     avatarUrl: avatarFrom(item),
     sourceLabel: "知乎回答 · 实时搜索",
     sourceUrl,
-    likes: Number.isFinite(item.VoteUpCount) ? item.VoteUpCount : null,
+    likes: numberFrom(item.VoteUpCount),
     commentCount: numberFrom(item.CommentCount, item.CommentNum),
     relevance: null,
     stance: "neutral",
@@ -186,6 +194,7 @@ function normalizeSearchItem(item, questionId, questionTitle) {
       id: stableId("zhihu-comment", `${sourceUrl}-${index}-${content}`),
       questionId: questionTitle,
       type: "comment",
+      parentPostId: answerId,
       source: "zhihu",
       tag: "精选评论",
       title: content.length > 30 ? `${content.slice(0, 30)}…` : content,
@@ -254,7 +263,8 @@ async function getEvidence(url) {
   const query = ensureQuery(url.searchParams.get("query"), "搜索内容");
   const selectedUrl = ensureQuestionUrl(url.searchParams.get("questionUrl"));
   const selectedId = questionIdFromUrl(selectedUrl);
-  const payload = await runCli(["search", "zhihu", "--query", query, "--count", "10"]);
+  const count = Math.max(1, Math.min(10, Number(url.searchParams.get('count')) || 10));
+  const payload = await runCli(["search", "zhihu", "--query", query, "--count", String(count)]);
   const data = requireSuccess(payload);
   let items = (Array.isArray(data.Items) ? data.Items : [])
     .flatMap((item) => normalizeSearchItem(item, selectedId, query));
@@ -280,6 +290,10 @@ async function getEvidence(url) {
 }
 
 async function serveStatic(request, response, pathname) {
+  const segments = pathname.split(/[\\/]/);
+  if (segments.some((part) => part.startsWith('.')) || /^(?:\/scratch\/|\/server(?:\/|\.))/.test(pathname)) {
+    return sendJson(response, 404, { error: { code: "NOT_FOUND", message: "资源不存在。" } });
+  }
   const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
   const filePath = path.resolve(projectRoot, relativePath);
   if (!filePath.startsWith(`${projectRoot}${path.sep}`)) return sendJson(response, 403, { error: { code: "FORBIDDEN", message: "禁止访问该路径。" } });
@@ -301,10 +315,15 @@ const server = createServer(async (request, response) => {
       response.end();
       return;
     }
+    const origin = request.headers.origin;
+    if (origin && origin !== `http://${request.headers.host}`) throw fail('FORBIDDEN', '请求来源不匹配。', 403);
+    if (requestUrl.pathname === '/api/status' || requestUrl.pathname.startsWith('/api/jobs/') || requestUrl.pathname === '/api/discussions' || requestUrl.pathname.startsWith('/api/agents/') || requestUrl.pathname.startsWith('/api/learning/')) {
+      return sendJson(response, 200, await discussionApi(request, requestUrl, getEvidence));
+    }
     if (request.method !== "GET") throw fail("METHOD_NOT_ALLOWED", "仅支持 GET 请求。", 405);
     if (requestUrl.pathname === "/api/zhihu/questions") return sendJson(response, 200, await getQuestions(requestUrl));
     if (requestUrl.pathname === "/api/zhihu/evidence") return sendJson(response, 200, await getEvidence(requestUrl));
-    return serveStatic(request, response, requestUrl.pathname);
+    return serveStatic(request, response, decodeURIComponent(requestUrl.pathname));
   } catch (error) {
     sendJson(response, error.status || 500, { ok: false, error: { code: error.code || "SERVER_ERROR", message: error.message || "服务异常。" } });
   }

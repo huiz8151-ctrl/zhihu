@@ -1,4 +1,4 @@
-window.createAgentRanking = (panel, escape) => {
+window.createAgentRanking = (panel, escape, options = {}) => {
   let active = null;
   let animation = null;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,8 +39,8 @@ window.createAgentRanking = (panel, escape) => {
     if (active === role.id) { close(); return; }
     animation?.cancel();
     active = role.id;
-    const rows = [...sources].sort((a, b) => (b.likes || 0) - (a.likes || 0));
-    panel.innerHTML = `<header class="ranking-popover-header"><div><span>AGENT REFERENCES</span><h2 id="agentRankingTitle">${escape(role.name)}的参考榜单</h2></div><button type="button" data-close-ranking aria-label="收起参考榜单">×</button></header><p class="ranking-role-reason">${escape(role.reason)}</p><div class="ranking-order">${rows.length} 条经验 · 按演示赞同数排序</div><div class="ranking-popover-list">${rows.map((source, index) => `<article class="agent-reference"><span class="reference-rank">${String(index + 1).padStart(2, '0')}</span><div><h3>${escape(source.title)}</h3><p>${escape(source.content)}</p><footer><span>${escape(source.author)}</span><span>${escape(source.likes || 0)} 赞同 · 演示</span></footer></div></article>`).join('')}</div>`;
+    const rows = [...sources].filter((s) => s.addedBy !== 'zhihu' || (s.rank > 0 && s.type !== 'comment')).sort((a, b) => a.addedBy === 'zhihu' ? (a.rank ?? 999) - (b.rank ?? 999) : (b.likes || 0) - (a.likes || 0)).slice(0, 10);
+    panel.innerHTML = `<header class="ranking-popover-header"><div><span>AGENT REFERENCES</span><h2 id="agentRankingTitle">${escape(role.name)}的参考榜单</h2></div><button type="button" data-close-ranking aria-label="收起参考榜单">×</button></header><p class="ranking-role-reason">${escape(role.reason)}</p><div class="ranking-order">${rows.length} 条经验 · ${rows[0]?.addedBy === 'zhihu' ? '按赞同数优先、评论数辅助排序' : '按演示赞同数排序'}</div><div class="ranking-popover-list">${rows.map((source, index) => window.renderReferenceCard(source, index, options.isSaved?.(source.id) || false, escape)).join('')}</div>`;
     const stance = document.createElement('section');
     stance.className = 'ranking-role-stance';
     const label = document.createElement('span');
@@ -55,6 +55,9 @@ window.createAgentRanking = (panel, escape) => {
     if (!reduced) animation = panel.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
   panel.addEventListener('click', (event) => { if (event.target.closest('[data-close-ranking]')) close(); });
+  panel.addEventListener('toggle', (event) => {
+    if (event.target.matches('.reference-body')) event.target.querySelector('.reference-toggle').textContent = event.target.open ? '收起' : '展开';
+  }, true);
   document.addEventListener('click', (event) => { if (!panel.contains(event.target) && !event.target.closest('#roleStrip [data-role]')) close(); });
   new ResizeObserver(position).observe(panel.parentElement);
   const viewObserver = new MutationObserver(() => { if (!document.querySelector('#home').classList.contains('is-visible')) close(true); });

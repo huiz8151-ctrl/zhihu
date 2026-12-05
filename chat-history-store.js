@@ -2,12 +2,20 @@
 (() => {
   const key = 'zhitu-chat-history-v1';
   const empty = () => ({ version: 1, folders: [], chats: [] });
+  function compactSnapshot(snapshot) {
+    if (!snapshot?.engine) return snapshot;
+    const { engine } = snapshot;
+    return { ...snapshot, engine: { ...engine, actualPackets: [], accessLogs: [],
+      auditLogs: (engine.auditLogs || []).slice(-80),
+      hostLogs: (engine.hostLogs || []).slice(-80) } };
+  }
   function read() {
     try {
       const data = JSON.parse(localStorage.getItem(key));
       if (data?.version === 1 && Array.isArray(data.folders) && Array.isArray(data.chats)) {
         data.folders = data.folders.filter(f => typeof f.id === 'string' && typeof f.name === 'string');
         data.chats = data.chats.filter(c => typeof c.id === 'string' && typeof c.title === 'string' && c.snapshot);
+        data.chats.forEach(c => { c.snapshot = compactSnapshot(c.snapshot); });
         return data;
       }
     } catch { /* Empty or unavailable storage. */ }
@@ -33,5 +41,5 @@
     }
     return template.content;
   }
-  window.zhituHistoryStore = { read, write, safeMessages, id: () => crypto.randomUUID() };
+  window.zhituHistoryStore = { read, write, safeMessages, compactSnapshot, id: () => crypto.randomUUID() };
 })();

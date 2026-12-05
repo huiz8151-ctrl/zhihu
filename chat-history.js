@@ -2,7 +2,7 @@
   'use strict';
   const store = window.zhituHistoryStore;
   const data = store.read();
-  let active = null, folder = null, restoring = false, timer;
+  let active = null, folder = null, restoring = false, resetting = false, timer;
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -29,10 +29,11 @@
     $('#historyStorageStatus').textContent = store.write(data) ? '' : '保存失败：浏览器存储不可用或空间不足';
   }
   function save() {
-    if (restoring || !active) return;
+    if (restoring || resetting || !active) return;
     const chat = data.chats.find(c => c.id === active);
     if (!chat) return;
-    chat.snapshot = window.zhituHome.snapshot();
+    chat.snapshot = window.zhituHome.snapshot({ compact: true });
+    data.activeChat = active;
     persist();
   }
   function chatRow(c) {
@@ -56,16 +57,17 @@
     window.zhituShowView('home');
     open(true); render(); $('#discussionInput').focus();
   }
-  function selectChat(id) {
-    if (id === active) { window.zhituShowView('home'); return; }
+  function selectChat(id, showHome = true) {
+    if (id === active) { if (showHome) window.zhituShowView('home'); return; }
     save();
     const chat = data.chats.find(c => c.id === id);
     if (!chat) return;
     restoring = true;
     const pending = window.zhituHome.restore(chat.snapshot);
     restoring = false; active = chat.id; folder = chat.folder; window.dispatchEvent(new CustomEvent('zhitu:folder-change'));
+    data.activeChat = active; persist();
     pending.catch(e => { console.error(e); $('#historyStorageStatus').textContent = '此条记录恢复未完成，请新建聊天'; });
-    window.zhituShowView('home'); render();
+    if (showHome) window.zhituShowView('home'); render();
   }
   const dialog = document.createElement('dialog');
   dialog.className = 'history-dialog';
@@ -100,26 +102,28 @@
   });
   homeButton.addEventListener('click', () => open(panel.hidden));
   $('.brand[data-nav="home"]').addEventListener('click', () => open(true));
-  window.addEventListener('zhitu:view', e => { if (e.detail !== 'home') open(false); });
+  window.addEventListener('zhitu:view', e => { save(); if (e.detail !== 'home') open(false); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !dialog.open && !panel.hidden) { open(false); homeButton.focus(); } });
-  window.addEventListener('zhitu:before-reset', save);
-  window.addEventListener('zhitu:after-reset', () => { if (!restoring) { active = null; folder = null; render(); window.dispatchEvent(new CustomEvent('zhitu:folder-change')); } });
+  window.addEventListener('zhitu:before-reset', () => { save(); resetting = true; });
+  window.addEventListener('zhitu:after-reset', () => { resetting = false; if (!restoring) { active = null; data.activeChat = null; folder = null; persist(); render(); window.dispatchEvent(new CustomEvent('zhitu:folder-change')); } });
   window.addEventListener('zhitu:chat-submit', e => {
     if (restoring) return;
     if (!active) {
       active = store.id();
-      data.chats.push({ id: active, folder, title: e.detail.text.slice(0, 80), updated: Date.now(), snapshot: window.zhituHome.snapshot() });
+      data.chats.push({ id: active, folder, title: e.detail.text.slice(0, 80), updated: Date.now(), snapshot: window.zhituHome.snapshot({ compact: true }) });
       const f = data.folders.find(f => f.id === folder); if (f) f.closed = false;
     }
     data.chats.find(c => c.id === active).updated = Date.now();
-    open(false); render();
+    save(); open(false); render();
   });
-  function scheduleSave() { clearTimeout(timer); timer = setTimeout(save, 300); }
+  function scheduleSave() { if (!timer) timer = setTimeout(() => { timer = null; save(); }, 750); }
   new MutationObserver(scheduleSave).observe($('#chatMessages'), { childList: true, subtree: true, characterData: true, attributes: true });
   new MutationObserver(scheduleSave).observe($('#home'), { attributes: true, attributeFilter: ['data-phase'] });
   $('#home').addEventListener('input', scheduleSave);
   $('#home').addEventListener('click', scheduleSave);
   window.addEventListener('pagehide', save);
+  window.addEventListener('zhitu:job-checkpoint', save);
+  window.addEventListener('zhitu:busy', e => { if (!e.detail) save(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   $('#agentConsoleTrigger').dataset.tooltip = '多 Agent 后台';
   $('#agentConsoleTrigger').setAttribute('aria-label', '多 Agent 后台');
@@ -127,4 +131,5 @@
   $('.ac-trigger-icon > span').innerHTML = svg('<rect x="9" y="2" width="6" height="6" rx="2"/><rect x="2" y="16" width="6" height="6" rx="2"/><rect x="16" y="16" width="6" height="6" rx="2"/><path d="M12 8v4M5 16v-4h14v4"/>');
   window.zhituHistory = { data, render, persist, store, esc, getFolder: () => folder, setFolder: id => { folder = data.folders.some(f => f.id === id) ? id : null; window.dispatchEvent(new CustomEvent('zhitu:folder-change')); }, isActive: id => id === active, newChat };
   render();
+  if (data.chats.some(c => c.id === data.activeChat)) selectChat(data.activeChat, false);
 })();

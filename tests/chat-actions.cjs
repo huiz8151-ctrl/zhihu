@@ -17,7 +17,7 @@ const {pathToFileURL} = require('node:url');
   const menu = async title => { await row(title).hover(); await row(title).locator('[data-more]').click(); };
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('zhitu-chat-history-v1')));
   try {
-    await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+    await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href + '?demo=1');
     await page.click('[data-mode="learning"]'); await page.mouse.move(900,50);
     await page.waitForTimeout(220);
     assert.equal(await page.locator('#sendDiscussion').evaluate(e => getComputedStyle(e).backgroundColor),'rgb(17, 19, 23)');
