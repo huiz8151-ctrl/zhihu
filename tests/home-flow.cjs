@@ -8,7 +8,7 @@ const fs = require('node:fs');
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}) });
   const errors = [];
-  const base = process.env.TEST_URL || require('node:url').pathToFileURL(path.resolve(__dirname, '../index.html')).href;
+  const base = process.env.TEST_URL || require('node:url').pathToFileURL(path.resolve(__dirname, '../index.html')).href + '?demo=1';
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const output = path.join(__dirname, 'output');
   fs.mkdirSync(output, { recursive: true });

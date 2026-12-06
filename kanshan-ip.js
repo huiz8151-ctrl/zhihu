@@ -23,6 +23,21 @@
     return ranked[0].score ? ranked[0].key : 'scholar';
   }
   const src = (key, action = 'idle') => `assets/kanshan/${catalog[key] ? key : 'scholar'}/${action}.${action === 'idle' ? 'png' : 'gif'}`;
+  function assignUnique(roles) {
+    const used = new Set(), usedCamps = new Set();
+    for (const role of roles) {
+      const preferred = matchRole(role);
+      const text = [role.name, role.reason, role.initial_recommendation].join(' ');
+      const candidates = [preferred, ...rules.map(([key, pattern]) => ({ key, score: (text.match(pattern) || []).length }))
+        .sort((a, b) => b.score - a.score).map((item) => item.key)];
+      role.kanshan_ip = candidates.find((key) => !used.has(key) && !usedCamps.has(catalog[key].camp))
+        || candidates.find((key) => !used.has(key));
+      if (!role.kanshan_ip) throw new Error('可用角色形象不足。');
+      used.add(role.kanshan_ip);
+      usedCamps.add(catalog[role.kanshan_ip].camp);
+    }
+    return roles;
+  }
   function image(role, action = 'idle', className = '') {
     const key = matchRole(role);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) action = 'idle';
@@ -97,5 +112,5 @@
     node.dataset.ipVariant = String(group.length > 1 && index >= 0 ? index : base(key));
   }
   bindInteractions(document.getElementById('home'));
-  window.kanshanIP = { catalog, matchRole, src, image, setAction, updateStrip, applyMessageCamp };
+  window.kanshanIP = { catalog, matchRole, assignUnique, src, image, setAction, updateStrip, applyMessageCamp };
 })();

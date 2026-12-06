@@ -93,6 +93,11 @@ body:not(:has(#home.is-visible)) #discussionActions { display: none; }
 .conclusion-verdicts ul { margin: 0; padding-left: 16px; display: grid; gap: 5px; line-height: 1.7; }
 .conclusion-verdicts em { font-style: normal; color: #71879f; }
 .conclusion-card .reevaluate-button { margin-top: 10px; }
+.conclusion-card .conclusion-next { display: flex; gap: 12px; padding: 12px 14px; border-radius: 8px; background: #fff; color: #294e73; }
+.conclusion-next strong { flex-shrink: 0; }
+.conclusion-card .conclusion-caveat { color: #7b8390; font-size: 12px; }
+.conclusion-card > details { margin-top: 12px; font-size: 12px; color: #71859b; }
+.conclusion-card > details > summary { cursor: pointer; }
 .jump-latest { position: absolute; bottom: 172px; align-self: center; z-index: 3; background: white; color: #2684ce; border: 1px solid #d6e7f5; border-radius: 20px; padding: 8px 14px; box-shadow: 0 3px 15px #213c5310; font-size: 11px; }
 .source-board { flex: 0 0 clamp(280px, 26vw, 390px); width: clamp(280px, 26vw, 390px); min-height: 0; display: flex; flex-direction: column; background: white; border-left: 1px solid #e4eaf1; animation: board-arrive .28s ease both; }
 .source-board-header { padding: 24px 24px 17px; display: flex; align-items: center; justify-content: space-between; }

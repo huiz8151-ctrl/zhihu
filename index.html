@@ -5,24 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="知途辩场：知乎经验驱动的学习决策台。" />
     <title>知途辩场 · 学习决策台</title>
+    <script src="entry-guard.js?v=1205entry"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=0306" />
-    <link rel="stylesheet" href="home.css?v=0306" />
-    <link rel="stylesheet" href="perspective-home.css?v=0306" />
+    <link rel="stylesheet" href="home.css?v=1205e" />
+    <link rel="stylesheet" href="perspective-home.css?v=1205e" />
     <link rel="stylesheet" href="kanshan-stage.css?v=0306" />
     <link rel="stylesheet" href="agent-console.css?v=0306" />
     <link rel="stylesheet" href="chat-messages.css?v=1204f" />
-    <link rel="stylesheet" href="knowledge-learning.css?v=0310" />
-    <link rel="stylesheet" href="learning-mode.css?v=0401" />
+    <link rel="stylesheet" href="knowledge-learning.css?v=1205graph-polish" />
+    <link rel="stylesheet" href="learning-mode.css?v=1205graph-polish" />
     <link rel="stylesheet" href="mode-theme.css?v=0103" />
     <link rel="stylesheet" href="chat-history.css?v=1202b" />
     <link rel="stylesheet" href="compact-layout.css?v=0103" />
     <link rel="stylesheet" href="learning-purple.css?v=0103" />
     <link rel="stylesheet" href="chat-actions.css?v=1202c" />
     <link rel="stylesheet" href="kanshan-ip.css?v=1204f" />
-  </head>
+    <link rel="stylesheet" href="discussion-ui.css?v=1205h" />
+    <link rel="stylesheet" href="graph-style.css?v=1205graph-polish" />
+    <link rel="stylesheet" href="learning-path-layout.css?v=1206overlay" />
+</head>
   <body>
     <div class="app-shell app-shell--sidebar">
       <aside class="sidebar" id="sidebar">
@@ -109,9 +113,17 @@
                     <textarea id="discussionInput" rows="3" maxlength="2000" placeholder="跟我们说说你正在纠结的难题"></textarea>
                     <div class="composer-bottom"><span id="composerHint">从一个真实的问题开始</span><button type="button" id="mentionRole" hidden aria-expanded="false">@ 追问角色</button><button class="send-question" type="submit" id="sendDiscussion" aria-label="发送问题"><span class="idle-label">开启智囊团讨论 →</span><span class="chat-arrow">↑</span></button></div>
                   </form>
-                  <div class="starter-questions" id="starterQuestions"><span>试着聊聊</span><button type="button" data-demo-question="零基础进入 AI 行业，应该先学机器学习还是直接学大模型？">零基础转 AI 路线（3阵营）</button><button type="button" data-demo-question="工作三年遇到瓶颈，脱产读研还是边工作边转岗 AI 方向？">脱产读研 vs 在职转岗（2阵营）</button><button type="button" data-demo-question="每周只有 6 小时，如何安排大模型入门学习？">在职每周 6 小时学大模型</button><button type="button" data-demo-question="非计算机专业转行 AI 应用，先补基础还是直接做 RAG 项目？">非科班先补基础 vs 做项目</button></div>
+                  <div class="starter-questions" id="starterQuestions">
+                    <span>试着聊聊</span>
+                    <button type="button" data-example-mode="daily" data-demo-question="先买房还是先买车？">先买房还是先买车？</button>
+                    <button type="button" data-example-mode="daily" data-demo-question="应届毕业，考研还是考公？">应届毕业，考研还是考公？</button>
+                    <button type="button" data-example-mode="daily" data-demo-question="裸辞还是边工作边找工作？">裸辞还是边工作边找工作？</button>
+                    <button type="button" data-example-mode="daily" data-demo-question="留在大城市发展还是回老家？">留在大城市发展还是回老家？</button>
+                    <button type="button" data-example-mode="learning" data-demo-question="零基础如何转行AI产品经理？" hidden>零基础如何转行AI产品经理？</button>
+                    <button type="button" data-example-mode="learning" data-demo-question="零基础如何入门跨境电商运营？" hidden>零基础如何入门跨境电商运营？</button>
+                  </div>
                   <div class="live-feedback" id="liveFeedback" role="status" aria-live="polite"></div>
-                  <p class="demo-footnote">交互演示 · 使用本地 AI 学习经验与预设发言，尚未连接实时检索和 AI 审核</p>
+                  <p class="demo-footnote">知乎经验检索 · 按最终建议组织阵营 · 发布前审核</p>
                 </div>
               </div>
               <button class="source-scrim" id="sourceScrim" type="button" aria-label="关闭原文看板" hidden></button>
@@ -174,10 +186,10 @@
     <div class="modal-backdrop" id="evidenceModal" aria-hidden="true"><div class="evidence-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><span class="section-index">MANUAL EVIDENCE</span><h2 id="modalTitle">添加一条经验</h2></div><button class="modal-close" id="closeEvidenceModal" type="button" aria-label="关闭">×</button></div><p class="modal-intro">把你认为值得讨论的观点补充进当前问题的经验池。</p><form id="evidenceForm"><div class="modal-field"><label for="manualContent">内容</label><textarea id="manualContent" rows="4" placeholder="例如：我建议先做一个小项目，再根据遇到的问题补齐基础。" required></textarea></div><div class="modal-form-row"><div class="modal-field"><label for="manualType">内容类型</label><select id="manualType"><option value="manual">个人经验</option><option value="comment">评论</option><option value="answer">回答</option></select></div><div class="modal-field"><label for="manualStance">观点方向</label><select id="manualStance"><option value="support">支持基础</option><option value="practice">支持实践</option><option value="parallel">基础与实践并行</option><option value="neutral">中立观察</option></select></div></div><div class="modal-field"><label for="manualSource">来源链接 <small>可选</small></label><input id="manualSource" type="url" placeholder="https://www.zhihu.com/..." /></div><div class="modal-footer"><button class="secondary-button" id="cancelEvidence" type="button">取消</button><button class="primary-button" type="submit">保存到当前问题 <span>→</span></button></div></form></div></div>
     <div class="ac-scrim" id="agentConsoleScrim" hidden></div>
     <aside class="ac-drawer" id="agentConsoleDrawer" role="dialog" aria-modal="false" aria-labelledby="acDrawerTitle" hidden></aside>
-    <script src="data/kanshan-ip.js?v=1204f"></script><script src="kanshan-ip.js?v=1204f"></script>
-    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="app.js?v=1202"></script><script src="agent-ranking.js?v=0306"></script><script src="multi-agent-engine.js?v=0306"></script><script src="kanshan-stage.js?v=1204"></script><script src="answer-card.js?v=1203"></script><script src="home.js?v=1204f"></script><script src="agent-console.js?v=0306"></script><script src="perspective-tunnel.js?v=1204ip"></script><script src="knowledge-data.js?v=0310"></script><script src="knowledge-learning.js?v=0310"></script><script src="learning-path.js?v=0401"></script><script src="learning-mode.js?v=1203"></script>
-    <script src="chat-history-store.js?v=1202"></script>
-    <script src="chat-history.js?v=1202c"></script>
+    <script src="data/kanshan-ip.js?v=1205h"></script><script src="kanshan-ip.js?v=1205h"></script>
+    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="question-collections.js?v=1205h"></script><script src="app.js?v=1205h"></script><script src="reference-cards.js?v=1205h"></script><script src="agent-ranking.js?v=1205h"></script><script src="discussion-facts.js?v=1205audit"></script><script src="multi-agent-engine.js?v=1205plainquestion"></script><script src="host-response.js?v=1205choices"></script><script src="live-settlement.js?v=1205publicreview"></script><script src="live-agent-runtime.js?v=1205audit"></script><script src="kanshan-stage.js?v=1205g"></script><script src="answer-card.js?v=1205choices"></script><script src="discussion-progress.js?v=1205h"></script><script src="home.js?v=1205publicreview"></script><script src="agent-console.js?v=1205audit"></script><script src="perspective-tunnel.js?v=1204ip"></script><script src="graph-style.js?v=1205graph-polish"></script><script src="knowledge-data.js?v=0310"></script><script src="knowledge-learning.js?v=1205graph-polish"></script><script src="learning-path.js?v=1205graph-polish"></script><script src="learning-live.js?v=1205choices"></script><script src="learning-mode.js?v=1205graph-polish"></script>
+    <script src="chat-history-store.js?v=1205audit"></script>
+    <script src="chat-history.js?v=1205i"></script>
     <script src="chat-actions.js?v=1202c"></script>
   </body>
 </html>

@@ -16,7 +16,7 @@ const motion = require('./kanshan-motion-probe.cjs');
   const image = actor => actor.locator('img[data-kanshan]');
   const action = async (actor, expected) => assert.equal(await image(actor).getAttribute('data-action'), expected);
   try {
-    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href + '?demo=1');
     assert.deepEqual(await page.locator('#kanshanTrio img').evaluateAll(els => els.map(e => e.dataset.kanshan)), ['life', 'scholar', 'astronaut']);
     for (const unit of await page.locator('.kanshan-unit').all()) {
       await unit.hover(); await action(unit, 'greet');

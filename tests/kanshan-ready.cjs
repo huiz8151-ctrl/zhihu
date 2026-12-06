@@ -19,7 +19,7 @@ const { pathToFileURL } = require('node:url');
     { id: 'degree', name: '深造读研派', claim: '视核心算法门槛定深造', titles: ['核心算法岗仍把硕士学历当硬门槛', '读研性价比取决于储蓄底线与研究方向'] }
   ];
   try {
-    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href + '?demo=1');
     assert.equal(await page.locator('#agentRanking').isVisible(), false);
     assert.equal(await page.locator('#sourceBoard').isVisible(), false);
     await page.fill('#discussionInput', '工作三年遇到瓶颈，脱产读研还是边工作边转岗 AI 方向？');

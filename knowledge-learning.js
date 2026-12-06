@@ -1,6 +1,7 @@
 /* ===== 知识学习：交互逻辑（仓库 + 全页画布） ===== */
 (function () {
   var D = window.KNOWLEDGE_DATA;
+  var graphStyle = window.ZhituGraphStyle;
   var LS_KEY = D.LS_KEY, CW = D.CW, CH = D.CH, COL_GAP = D.COL_GAP, ROW_GAP = D.ROW_GAP, PAD = D.PAD;
   var esc = D.esc, clone = D.clone, formatNow = D.formatNow, truncate = D.truncate;
 
@@ -97,12 +98,12 @@
   function openCanvas(id) {
     lib.activeId = id; state = activeGraph();
     detailId = null; editMode = false; view = "canvas"; seg = "graph"; needFit = true;
-    $("#kgDetail").classList.remove("open");
+    closeDetail();
     save(); render();
   }
   function backWarehouse() {
     view = "warehouse"; detailId = null; editMode = false;
-    $("#kgDetail").classList.remove("open");
+    closeDetail();
     render();
   }
 
@@ -162,7 +163,7 @@
     if (state.id === id) {
       lib.activeId = lib.graphs[0].id; state = activeGraph();
       view = "warehouse"; detailId = null; editMode = false;
-      $("#kgDetail").classList.remove("open");
+      closeDetail();
     }
     save(); render(); toast("已删除图谱");
   }
@@ -196,16 +197,17 @@
     state.nodes.forEach(function (n) {
       (n.deps || []).forEach(function (d) {
         var o = byId(d); if (!o) return;
-        var c = phaseById(o.phase); var color = c ? c.color : "#0f88eb";
+        var c = phaseById(o.phase); var color = graphStyle.hex(c && c.color);
         colors[color] = true;
-        var x1 = o.x + CW, y1 = o.y + CH / 2, x2 = n.x, y2 = n.y + CH / 2, mx = (x1 + x2) / 2;
-        out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="2.5" fill="' + color + '"/>' +
-          '<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke-width="1.6" stroke="' + color + '" marker-end="url(#ka-' + color.slice(1) + ')"/>';
+        var x1 = o.x + CW + 3, y1 = o.y + CH / 2, x2 = n.x - 8, y2 = n.y + CH / 2;
+        var bend = Math.max(32, Math.min(96, Math.abs(x2 - x1) * .48));
+        out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="3" fill="' + color + '" stroke="white" stroke-width="1.5"/>' +
+          '<path class="kg-link" d="M ' + x1 + " " + y1 + " C " + (x1 + bend) + " " + y1 + ", " + (x2 - bend) + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke-width="2.2" stroke="' + graphStyle.tint(color, .55) + '" marker-end="url(#ka-' + color.slice(1) + ')"/>';
       });
     });
     var defs = '<defs>';
     Object.keys(colors).forEach(function (color) {
-      defs += '<marker id="ka-' + color.slice(1) + '" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + color + '"/></marker>';
+      defs += graphStyle.arrowMarker('ka-' + color.slice(1), color);
     });
     defs += '</defs>';
     return defs + out;
@@ -223,7 +225,7 @@
   }
   function cardHTML(n) {
     var c = phaseById(n.phase); var color = c ? c.color : "#0f88eb"; var pn = c ? c.name : "";
-    return '<div class="kg-node' + (n.done ? " is-done" : "") + '" data-id="' + esc(n.id) + '" style="left:' + n.x + "px;top:" + n.y + "px;border-left:4px solid " + color + '">' +
+    return '<div class="kg-node' + (n.done ? " is-done" : "") + '" data-id="' + esc(n.id) + '" style="' + graphStyle.nodeStyle(color) + 'left:' + n.x + "px;top:" + n.y + "px;border-left:4px solid " + color + '">' +
       '<button class="node-toggle" data-toggle="' + esc(n.id) + '" type="button" title="标记完成/未完成">' + (n.done ? "✓" : "") + "</button>" +
       '<div class="node-phase" style="color:' + color + '">' + esc(pn) + "</div>" +
       '<div class="node-name">' + esc(n.name) + "</div>" +
@@ -284,7 +286,7 @@
       var done = ns.filter(function (n) { return n.done; }).length;
       return '<div class="phase-block"><div class="phase-head"><span class="swatch" style="background:' + ph.color + '"></span><b>' + esc(ph.name) + "</b><small>" + done + " / " + ns.length + " 完成</small></div>" +
         '<div class="phase-nodes">' + ns.map(function (n) {
-          return '<div class="lnode ' + (n.done ? "is-done" : "") + '" style="border-left-color:' + ph.color + '" data-id="' + esc(n.id) + '">' +
+          return '<div class="lnode ' + (n.done ? "is-done" : "") + '" style="' + graphStyle.nodeStyle(ph.color) + 'border-left-color:' + ph.color + '" data-id="' + esc(n.id) + '">' +
             "<small>" + esc(ph.name) + " · " + esc(n.effort) + "h · 难度 " + diffs(n.difficulty) + "</small>" +
             '<div class="lnode-name">' + esc(n.name) + "</div>" +
             "<small>" + esc(n.deliverable || "") + "</small></div>";
@@ -348,8 +350,36 @@
   $("#kgFit").addEventListener("click", fitView);
 
   // ===== 详情侧栏 =====
-  function openDetail(id) { detailId = id; editMode = false; renderDetail(); $("#kgDetail").classList.add("open"); }
-  function closeDetail() { $("#kgDetail").classList.remove("open"); detailId = null; }
+  function enrichResources(id) {
+    var n = byId(id); if (!n) return;
+    if ((n.resources || []).length >= 6) return; // 已够丰富就不再拉
+    var q = String(n.name).split(/[·(（]/)[0].trim();
+    if (!q) return;
+    fetch('/api/zhihu/resources?query=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.items) || !d.items.length) return;
+        var seen = {};
+        (n.resources || []).forEach(function (r) { seen[r.url] = true; });
+        var added = d.items.filter(function (it) { return !seen[it.url]; }).slice(0, 8);
+        if (!added.length) return;
+        n.resources = (n.resources || []).concat(added).slice(0, 8);
+        touch();
+        if (detailId === id) renderDetail();
+      })
+      .catch(function () { /* 服务未启动时静默跳过 */ });
+  }
+  function openDetail(id) {
+    detailId = id; editMode = false; renderDetail();
+    $("#kgDetail").classList.add("open");
+    $("#kgDetail").setAttribute("aria-hidden", "false");
+    enrichResources(id);
+  }
+  function closeDetail() {
+    $("#kgDetail").classList.remove("open");
+    $("#kgDetail").setAttribute("aria-hidden", "true");
+    detailId = null; editMode = false;
+  }
   function toggleDone(id) {
     var n = byId(id); if (!n) return;
     n.done = !n.done; touch(); render();
@@ -358,42 +388,25 @@
   function renderDetail() {
     var n = byId(detailId); if (!n) return;
     var body = $("#kgDetailBody");
-    if (!editMode) {
-      var ph = phaseById(n.phase);
-      body.innerHTML =
-        '<span class="phase-pill" style="background:' + (ph ? ph.color : "#0f88eb") + '">' + esc(ph ? ph.name : "") + "</span>" +
-        "<h2>" + esc(n.name) + "</h2>" +
-        '<div class="chips"><span class="chip">' + esc(n.effort) + ' 小时</span><span class="chip">难度 ' + diffs(n.difficulty) + "</span>" + (n.done ? '<span class="chip" style="color:#00b96b">已完成</span>' : '<span class="chip">未开始</span>') + "</div>" +
-        '<div class="sec"><h4>描述</h4><p>' + esc(n.desc) + "</p></div>" +
-        '<div class="sec"><h4>如何算掌握（交付物）</h4><p>' + esc(n.deliverable || "—") + "</p></div>" +
-        '<div class="sec"><h4>前置依赖</h4>' + (n.deps && n.deps.length ? n.deps.map(function (d) { var dn = byId(d); return dn ? '<button class="dep-chip" data-jump="' + esc(d) + '">' + esc(dn.name) + "</button>" : ""; }).join("") : '<p style="margin:0">无（起点节点）</p>') + "</div>" +
-        '<div class="sec"><h4>学习资源（知乎经验）</h4>' + (n.resources || []).map(function (r) {
-          return '<div class="res"><span class="rtype">' + esc(r.type) + '</span><strong><a href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' + esc(r.title) + ' ↗</a></strong><small>' + esc(r.source) + " · ♥ " + esc(r.likes) + "</small></div>";
-        }).join("") + (n.resources && n.resources.length ? "" : '<p style="margin:0;color:#9aa1aa">暂无资源</p>') + "</div>" +
-        '<div class="detail-actions">' +
-        '<button class="btn ' + (n.done ? "btn-green" : "btn-blue") + '" data-act="toggle">' + (n.done ? "标记为未完成" : "标记为已完成") + "</button>" +
-        '<button class="btn" data-act="edit">编辑</button>' +
-        '<button class="btn btn-red" data-act="del">删除</button>' +
-        "</div>";
-      bindDetail();
-    } else {
-      var others = state.nodes.filter(function (x) { return x.id !== n.id; });
-      body.innerHTML =
-        '<h2 style="font-size:18px">编辑节点</h2>' +
-        '<div class="form-field"><label>名称</label><input id="eName" value="' + esc(n.name) + '"></div>' +
-        '<div class="form-row">' +
-        '<div class="form-field"><label>所属阶段</label><select id="ePhase">' + state.phases.map(function (p) { return '<option value="' + p.id + '"' + (p.id === n.phase ? " selected" : "") + ">" + esc(p.name) + "</option>"; }).join("") + "</select></div>" +
-        '<div class="form-field"><label>难度</label><select id="eDiff">' + [1, 2, 3, 4].map(function (d) { return '<option value="' + d + '"' + (d === n.difficulty ? " selected" : "") + ">" + diffs(d) + "</option>"; }).join("") + "</select></div>" +
-        "</div>" +
-        '<div class="form-field"><label>预计耗时（小时）</label><input id="eEffort" type="number" min="1" value="' + esc(n.effort) + '"></div>' +
-        '<div class="form-field"><label>描述</label><textarea id="eDesc">' + esc(n.desc) + "</textarea></div>" +
-        '<div class="form-field"><label>交付物 / 验收标准</label><textarea id="eDeliver">' + esc(n.deliverable || "") + "</textarea></div>" +
-        '<div class="form-field"><label>前置依赖（勾选）</label><div class="dep-checks">' + (others.length ? others.map(function (x) {
-          return '<label class="dep-chk"><input type="checkbox" class="dep-cb" value="' + esc(x.id) + '"' + ((n.deps || []).indexOf(x.id) >= 0 ? " checked" : "") + "> " + esc(x.name) + "</label>";
-        }).join("") : '<span style="color:#9aa1aa;font-size:12px">无其他节点</span>') + "</div></div>" +
-        '<div class="detail-actions"><button class="btn btn-blue" data-act="save">保存</button><button class="btn" data-act="cancel">取消</button></div>';
-      bindDetail();
-    }
+    var ph = phaseById(n.phase);
+    body.innerHTML =
+      '<span class="phase-pill" style="background:' + (ph ? ph.color : "#0f88eb") + '">' + esc(ph ? ph.name : "") + "</span>" +
+      "<h2>" + esc(n.name) + "</h2>" +
+      '<div class="chips"><span class="chip">' + esc(n.effort) + ' 小时</span><span class="chip">难度 ' + diffs(n.difficulty) + "</span>" + (n.done ? '<span class="chip" style="color:#00b96b">已完成</span>' : '<span class="chip">未开始</span>') + "</div>" +
+      '<div class="sec"><h4>描述</h4><p>' + esc(n.desc) + "</p></div>" +
+      '<div class="sec"><h4>如何算掌握（交付物）</h4><p>' + esc(n.deliverable || "—") + "</p></div>" +
+      '<div class="sec"><h4>前置依赖</h4>' + (n.deps && n.deps.length ? n.deps.map(function (d) { var dn = byId(d); return dn ? '<button class="dep-chip" data-jump="' + esc(d) + '">' + esc(dn.name) + "</button>" : ""; }).join("") : '<p style="margin:0">无（起点节点）</p>') + "</div>" +
+      '<div class="sec"><h4>学习资源（知乎经验）</h4>' + (n.resources && n.resources.length ? n.resources.map(function (r, ri) {
+        return '<div class="res' + (r.done ? ' is-done' : '') + '" data-ri="' + ri + '">' +
+          '<label class="res-check" title="勾选表示已看完"><input type="checkbox" data-act="res-done" ' + (r.done ? 'checked ' : '') + '></label>' +
+          '<div class="res-main"><span class="rtype">' + esc(r.type) + '</span><strong><a href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' + esc(r.title) + ' ↗</a></strong><small>' + esc(r.source) + ' · ♥ ' + esc(r.likes) + '</small></div>' +
+          '<button class="res-del" data-act="res-del" title="删除这条经验" aria-label="删除经验">×</button>' +
+          "</div>";
+      }).join("") : '<p style="margin:0;color:#9aa1aa">暂无资源</p>') + "</div>" +
+      '<div class="detail-actions">' +
+      '<button class="btn ' + (n.done ? "btn-green" : "btn-blue") + '" data-act="toggle">' + (n.done ? "标记为未完成" : "标记为已完成") + "</button>" +
+      "</div>";
+    bindDetail();
   }
   function bindDetail() {
     var body = $("#kgDetailBody");
@@ -401,33 +414,25 @@
       b.addEventListener("click", function () {
         var act = b.dataset.act;
         if (act === "toggle") toggleDone(detailId);
-        else if (act === "edit") { editMode = true; renderDetail(); }
-        else if (act === "cancel") { editMode = false; renderDetail(); }
-        else if (act === "del") deleteNode(detailId);
-        else if (act === "save") saveEdit();
+        else if (act === "res-del") {
+          var ri = parseInt(b.closest(".res").dataset.ri, 10);
+          var n = byId(detailId); if (!n || !n.resources) return;
+          n.resources.splice(ri, 1);
+          touch(); render(); renderDetail(); toast("已删除经验帖");
+        }
+      });
+      b.addEventListener("change", function () {
+        if (b.dataset.act !== "res-done") return;
+        var ri = parseInt(b.closest(".res").dataset.ri, 10);
+        var n = byId(detailId); if (!n || !n.resources) return;
+        var r = n.resources[ri]; if (!r) return;
+        r.done = b.checked;
+        touch(); renderDetail();
       });
     });
     body.querySelectorAll("[data-jump]").forEach(function (b) {
       b.addEventListener("click", function () { openDetail(b.dataset.jump); });
     });
-  }
-  function saveEdit() {
-    var n = byId(detailId); if (!n) return;
-    n.name = $("#eName").value.trim() || n.name;
-    n.phase = $("#ePhase").value;
-    n.difficulty = parseInt($("#eDiff").value, 10);
-    n.effort = parseInt($("#eEffort").value, 10) || n.effort;
-    n.desc = $("#eDesc").value;
-    n.deliverable = $("#eDeliver").value;
-    n.deps = Array.prototype.map.call(document.querySelectorAll("#kgDetailBody .dep-cb:checked"), function (c) { return c.value; });
-    touch(); editMode = false; render(); renderDetail(); toast("已保存修改");
-  }
-  function deleteNode(id) {
-    var n = byId(id); if (!n) return;
-    if (!confirm("确定删除节点「" + n.name + "」？它作为其他节点前置依赖的引用会一并移除。")) return;
-    state.nodes = state.nodes.filter(function (x) { return x.id !== id; });
-    state.nodes.forEach(function (x) { x.deps = (x.deps || []).filter(function (d) { return d !== id; }); });
-    touch(); closeDetail(); render(); toast("已删除");
   }
 
   // ===== 新建 / 新增节点 / 导入导出 =====
@@ -555,10 +560,13 @@
     state = activeGraph();
     view = "warehouse"; detailId = null; editMode = false;
     seg = "graph";
-    $("#kgDetail").classList.remove("open");
+    closeDetail();
     render();
   }
   window.zhituKnowledge = { refresh: refreshLib };
+  window.addEventListener('zhitu:view', function (event) {
+    if (event.detail !== 'knowledge') closeDetail();
+  });
   var kn = document.querySelector('[data-nav="knowledge"]');
   if (kn) kn.addEventListener("click", refreshLib);
 

@@ -47,6 +47,7 @@
     let rafId = 0;
     let activeRunId = 0;
     let pendingStartResolve = null;
+    let preparationUi = null;
 
     function stopLoop() {
       if (rafId) cancelAnimationFrame(rafId);
@@ -54,6 +55,7 @@
     }
 
     function cancel() {
+      preparationUi = null;
       activeRunId += 1;
       stopLoop();
       if (pendingStartResolve) {
@@ -78,7 +80,7 @@
           <canvas class="kanshan-ascii-canvas" id="kanshanAsciiCanvas"></canvas>
           <div class="kanshan-lineup-layer" id="kanshanLineupLayer"></div>
           <div class="kanshan-center-status" id="kanshanCenterStatus">
-            <span id="kanshanStageText">正在搜索平台经验</span>
+            <span id="kanshanStageText">经验提取</span>
             <span class="kanshan-inline-spinner" id="kanshanSpinner" aria-hidden="true"></span>
           </div>
           <button type="button" class="kanshan-start-btn" id="kanshanStartDebateBtn">开始讨论</button>
@@ -261,27 +263,32 @@
       rafId = requestAnimationFrame(tick);
     }
 
+    function beginPreparation(reducedMotion = false) {
+      cancel();
+      preparationUi = mountStageDOM();
+      startCodeStage(preparationUi.stage, preparationUi.codeRoom, preparationUi.asciiCanvas);
+      if (reducedMotion) requestAnimationFrame(stopLoop);
+    }
+
+    function updatePreparation(progress) {
+      if (preparationUi) preparationUi.statusText.textContent = progress.label || '经验提取';
+    }
+
     async function playSummonAndDock({ roles, renderFinalStrip, pause, reducedMotion, isCancelled, onAwaitingStart, onStartConfirmed }) {
       const runId = ++activeRunId;
       const aborted = () => runId !== activeRunId || isCancelled();
       if (reducedMotion || !roles.length) {
+        stopLoop();
+        preparationUi = null;
         stripEl.classList.remove('is-stage-expanded');
         renderFinalStrip();
         stripEl.hidden = !roles.length;
         return;
       }
 
-      const ui = mountStageDOM();
-      startCodeStage(ui.stage, ui.codeRoom, ui.asciiCanvas);
-
-      // 阶段 1a + 1b：正中央纯文字 + 加载圈（共 5.6s >= 5s）
-      ui.statusText.textContent = '正在搜索平台经验';
-      await pause(2800);
-      if (aborted()) return stopLoop();
-
-      ui.statusText.textContent = '正在组建智囊团';
-      await pause(2800);
-      if (aborted()) return stopLoop();
+      const ui = preparationUi || mountStageDOM();
+      if (!preparationUi) startCodeStage(ui.stage, ui.codeRoom, ui.asciiCanvas);
+      preparationUi = null;
 
       // 阶段 2a：代码刘看山消散，生成的二维刘看山角色从中心依次飞出（左→右就位）
       ui.asciiCanvas.classList.add('is-vanishing');
@@ -394,7 +401,7 @@
       });
     }
 
-    return { playSummonAndDock, cancel };
+    return { playSummonAndDock, beginPreparation, updatePreparation, cancel };
   }
 
   window.createKanshanStage = createKanshanStage;

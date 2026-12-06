@@ -3,16 +3,9 @@
   'use strict';
 
   var NODE_W = 218;
-  var NODE_H = 104;
+  var NODE_H = 156;
   var V_GAP = 44;
-  var ARROW = 16;
-
-  var PHASE_COLOR = (window.KNOWLEDGE_DATA && window.KNOWLEDGE_DATA.PHASE_COLOR) || {
-    '定位': '#64748b', '基础': '#0f88eb', '机器学习': '#7c5cff',
-    '大模型': '#0891b2', '项目': '#f59e0b', '实战': '#00b96b',
-    '转岗': '#ef4444', '深造': '#e54d8f', '决策': '#14b8a6', '收尾': '#8b9bff'
-  };
-  function colorFor(phase) { return PHASE_COLOR[phase] || '#0f88eb'; }
+  var graphStyle = window.ZhituGraphStyle;
 
   var seq = 0;
   function nextId() { return 'lp-' + (++seq) + '-' + Date.now().toString(36); }
@@ -22,6 +15,12 @@
     var onChange = cfg.onChange || function () {};
 
     var nodes = [];            // 有序数组，每个节点带 x/y（拖拽位置）
+    var phaseColors = new Map();
+    function colorFor(phase) {
+      phase = phase || '定位';
+      if (!phaseColors.has(phase)) phaseColors.set(phase, graphStyle.palette[phaseColors.size % graphStyle.palette.length]);
+      return phaseColors.get(phase);
+    }
     var tx = 24, ty = 24, scale = 1;
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'lp-svg');
@@ -32,9 +31,19 @@
     /* ---------- 布局 ---------- */
     function autoPlace(node, index) {
       if (node.x == null || node.y == null) {
-        var prev = index > 0 ? nodes[index - 1] : null;
-        node.x = 24;
-        node.y = prev && prev.y != null ? prev.y + NODE_H + V_GAP : 24;
+        var memo = {}, visiting = {};
+        function depth(n) {
+          if (memo[n.id] != null) return memo[n.id];
+          if (visiting[n.id]) return 0;
+          visiting[n.id] = true;
+          var deps = (n.deps || []).map(id => nodes.find(p => p.id === id)).filter(Boolean);
+          var level = deps.length ? Math.max.apply(null, deps.map(depth)) + 1 : 0;
+          delete visiting[n.id]; memo[n.id] = level; return level;
+        }
+        var level = depth(node);
+        var siblings = nodes.filter(n => depth(n) === level);
+        node.x = 24 + siblings.indexOf(node) * (NODE_W + 28);
+        node.y = 24 + level * (NODE_H + V_GAP);
       }
       return node;
     }
@@ -61,12 +70,13 @@
     }
     function nodeHTML(n) {
       var pc = colorFor(n.phase);
-      return '<div class="lp-node' + (n.done ? ' is-done' : '') + (n.__enter ? ' lp-enter' : '') + '" data-id="' + esc(n.id) + '" style="left:' + n.x + 'px;top:' + n.y + 'px;width:' + NODE_W + 'px;border-left:4px solid ' + pc + '">' +
+      return '<div class="lp-node' + (n.done ? ' is-done' : '') + (n.__enter ? ' lp-enter' : '') + '" data-id="' + esc(n.id) + '" style="' + graphStyle.nodeStyle(pc) + 'left:' + n.x + 'px;top:' + n.y + 'px;width:' + NODE_W + 'px;border-left:4px solid ' + pc + '">' +
         '<div class="lp-node-bar"><span class="lp-node-phase" style="background:' + pc + '">' + esc(n.phase || '阶段') + '</span>' +
         '<button class="lp-node-done" data-act="toggle" type="button"><input type="checkbox"' + (n.done ? ' checked' : '') + '>完成</button></div>' +
         '<span class="lp-node-name">' + esc(n.name) + '</span>' +
-        '<div class="lp-node-meta"><span class="lp-chip">难度 <b>' + esc(n.difficulty || 1) + '/5</b></span>' +
-        '<span class="lp-chip">≈ <b>' + esc(n.effort || 0) + '</b> 小时</span></div>' +
+        '<div class="lp-node-meta">' + (n.sourceIds?.length
+          ? '<span class="lp-chip">' + n.sourceIds.length + ' 篇经验依据</span>'
+          : '<span class="lp-chip">难度 <b>' + esc(n.difficulty || 1) + '/5</b></span><span class="lp-chip">≈ <b>' + esc(n.effort || 0) + '</b> 小时</span>') + '</div>' +
         (n.desc ? '<div class="lp-node-desc">' + esc(n.desc) + '</div>' : '') +
         '</div>';
     }
@@ -78,19 +88,18 @@
           if (!from) return;
           var c = colorFor(from.phase);
           colors[c] = true;
-          var x1 = from.x + NODE_W / 2, y1 = from.y + NODE_H;
-          var x2 = n.x + NODE_W / 2, y2 = n.y;
+          var x1 = from.x + NODE_W / 2, y1 = from.y + NODE_H + 3;
+          var x2 = n.x + NODE_W / 2, y2 = n.y - 8;
           var my = (y1 + y2) / 2;
           var d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
-            ' C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + (y2 - ARROW).toFixed(1);
-          out += '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="2.5" fill="' + c + '"/>' +
-            '<path class="lp-link" d="' + d + '" fill="none" stroke-width="1.6" stroke="' + c + '" marker-end="url(#la-' + c.slice(1) + ')"/>';
+            ' C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+          out += '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="3" fill="' + c + '" stroke="white" stroke-width="1.5"/>' +
+            '<path class="lp-link" d="' + d + '" fill="none" stroke-width="2.2" stroke="' + graphStyle.tint(c, .55) + '" marker-end="url(#la-' + c.slice(1) + ')"/>';
         });
       });
       var defs = '<defs>';
       Object.keys(colors).forEach(function (c) {
-        defs += '<marker id="la-' + c.slice(1) + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
-          '<path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>';
+        defs += graphStyle.arrowMarker('la-' + c.slice(1), c);
       });
       defs += '</defs>';
       return defs + out;
@@ -150,6 +159,7 @@
     }
     function clearAll() {
       nodes = [];
+      phaseColors.clear();
       render();
       onChange();
     }
@@ -170,56 +180,23 @@
     }
     function setStatus(t) { if (statusEl) statusEl.textContent = t; }
 
-    /* ---------- 拖拽 / 平移 / 缩放 ---------- */
-    var drag = null, suppressClick = false;
-    function pt(e) {
-      var r = graph.parentElement.getBoundingClientRect();
-      return { x: (e.clientX - r.left - tx) / scale, y: (e.clientY - r.top - ty) / scale };
-    }
+    /* ---------- 平移 / 缩放（节点不可拖拽，点击查看经验帖） ---------- */
+    var drag = null;
     function findNodeEl(target) { return target.closest ? target.closest('.lp-node') : null; }
     function onDown(e) {
-      var nel = findNodeEl(e.target);
-      if (nel) {
-        var id = nel.getAttribute('data-id');
-        var n = nodes.find(function (x) { return x.id === id; });
-        if (e.target.closest('[data-act="toggle"]')) return; // 勾选完成不拖拽
-        if (!n) return;
-        e.preventDefault();
-        drag = { type: 'node', id: id, dx: pt(e).x - n.x, dy: pt(e).y - n.y, moved: false, sx: e.clientX, sy: e.clientY };
-        nel.classList.add('is-dragging');
-      } else {
-        drag = { type: 'pan', sx: e.clientX, sy: e.clientY, tx: tx, ty: ty };
-      }
+      if (findNodeEl(e.target)) return; // 节点不可拖拽，交给 click 打开经验帖
+      drag = { sx: e.clientX, sy: e.clientY, tx: tx, ty: ty };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     }
     function onMove(e) {
       if (!drag) return;
-      if (drag.type === 'node') {
-        var n = nodes.find(function (x) { return x.id === drag.id; });
-        if (!n) return;
-        if (!drag.moved) {
-          if (Math.abs(e.clientX - drag.sx) < 4 && Math.abs(e.clientY - drag.sy) < 4) return;
-          drag.moved = true;
-        }
-        var p = pt(e);
-        n.x = Math.max(0, p.x - drag.dx); n.y = Math.max(0, p.y - drag.dy);
-        var el = graph.querySelector('[data-id="' + drag.id + '"]');
-        if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
-        svg.innerHTML = linkMarkup();
-      } else {
-        tx = drag.tx + (e.clientX - drag.sx); ty = drag.ty + (e.clientY - drag.sy);
-        applyTransform();
-      }
+      tx = drag.tx + (e.clientX - drag.sx); ty = drag.ty + (e.clientY - drag.sy);
+      applyTransform();
     }
     function onUp() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      if (drag && drag.type === 'node') {
-        var nel = graph.querySelector('.lp-node.is-dragging');
-        if (nel) nel.classList.remove('is-dragging');
-        if (drag.moved) { suppressClick = true; onChange(); }
-      }
       drag = null;
     }
     function onWheel(e) {
@@ -233,7 +210,6 @@
       e.preventDefault();
     }
     function onClick(e) {
-      if (suppressClick) { suppressClick = false; return; }
       var nel = findNodeEl(e.target);
       if (!nel) return;
       var id = nel.getAttribute('data-id');
@@ -250,6 +226,7 @@
       setNodes: setNodes, addNode: addNode, removeNode: removeNode,
       updateNode: updateNode, toggleDone: toggleDone, clear: clearAll,
       getNodes: function () { return nodes; },
+      getPhaseColors: function () { return new Map(phaseColors); },
       fitView: fitView, zoom: zoom, setStatus: setStatus,
       render: render
     };

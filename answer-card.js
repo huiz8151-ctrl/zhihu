@@ -19,6 +19,14 @@ window.createAnswerCard = (form, input) => {
   }
   function show(question, choices, kind, step) {
     clear();
+    try {
+      const normalized = window.ZhituHostResponse.normalizeHostResult('gap', { text: question, choices });
+      question = normalized.text;
+      choices = window.ZhituHostResponse.normalizeChoices(normalized.choices, { includeSkip: true });
+    } catch {
+      question = '补充问题格式异常。可跳过本项，或重新发起讨论。';
+      choices = ['跳过'];
+    }
     prompt = { question, choices, kind, step };
     const caption = document.createElement('span');
     caption.className = 'answer-step';
@@ -30,7 +38,7 @@ window.createAnswerCard = (form, input) => {
     list.className = 'answer-options';
     list.setAttribute('role', 'radiogroup');
     list.setAttribute('aria-labelledby', 'answerQuestion');
-    choices.filter((text) => String(text).trim() !== '跳过').forEach((text, index) => {
+    choices.forEach((text, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer-option';
@@ -68,6 +76,6 @@ window.createAnswerCard = (form, input) => {
   }
   return { show, clear, value: () => input.value.trim() || selected,
     snapshot: () => prompt && ({ ...prompt, selected }),
-    restore: (p) => { if (p) { show(p.question, p.choices, p.kind, p.step); [...card.querySelectorAll('button')].find(b => b.dataset[p.kind] === p.selected)?.click(); } }
+    restore: (p) => { if (p) { show(p.question, p.choices, p.kind, p.step); const value = window.ZhituHostResponse.isSkipChoice(p.selected) ? '跳过' : p.selected; [...card.querySelectorAll('button')].find(b => b.dataset[p.kind] === value)?.click(); } }
   };
 };
