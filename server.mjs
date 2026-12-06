@@ -399,7 +399,10 @@ async function serveStatic(request, response, pathname) {
 }
 
 const server = createServer(async (request, response) => {
-  const requestUrl = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
+  const forwardedProto = String(request.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+  const requestProtocol = forwardedProto === "https" ? "https" : "http";
+  const requestHost = request.headers["x-forwarded-host"] || request.headers.host || "localhost";
+  const requestUrl = new URL(request.url || "/", `${requestProtocol}://${requestHost}`);
   try {
     if (request.method === "OPTIONS") {
       response.writeHead(204, { "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" });
@@ -407,7 +410,12 @@ const server = createServer(async (request, response) => {
       return;
     }
     const origin = request.headers.origin;
-    if (origin && origin !== `http://${request.headers.host}`) throw fail('FORBIDDEN', '请求来源不匹配。', 403);
+    if (origin) {
+      let originHost = '';
+      try { originHost = new URL(origin).host; } catch {}
+      const requestHosts = [requestHost, request.headers.host].filter(Boolean).map((host) => String(host).split(',')[0].trim());
+      if (!originHost || !requestHosts.includes(originHost)) throw fail('FORBIDDEN', '请求来源不匹配。', 403);
+    }
     if (requestUrl.pathname === '/api/status' || requestUrl.pathname.startsWith('/api/jobs/') || requestUrl.pathname === '/api/discussions' || requestUrl.pathname.startsWith('/api/agents/') || requestUrl.pathname.startsWith('/api/learning/')) {
       return sendJson(response, 200, await discussionApi(request, requestUrl, getEvidence));
     }
