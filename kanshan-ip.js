@@ -96,7 +96,6 @@
       const nextImg = node.querySelector('[data-kanshan]');
       if (img.dataset.kanshan !== nextImg.dataset.kanshan) img.replaceWith(nextImg);
       else setAction(img, nextImg.dataset.action);
-      chip.querySelector('.thinking-badge').hidden = node.querySelector('.thinking-badge').hidden;
       chip.lastElementChild.innerHTML = node.lastElementChild.innerHTML;
     });
   }
