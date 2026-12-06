@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { retrieveCouncil } from './retrieval.mjs';
 import { runTurn, runHost } from './agents.mjs';
-import { model } from './config.mjs';
+import { apiKey, model, port } from './config.mjs';
 import { learningIntake, learningConclusion } from './learning.mjs';
 const jobs = new Map(), sessions = new Map();
 function problem(message, status = 400) { return Object.assign(new Error(message), { status }); }
@@ -25,8 +25,8 @@ function startJob(work) {
   return { ok: true, jobId: id };
 }
 export async function discussionApi(request, url, getEvidence) {
-  if (url.pathname === '/api/status') return { ok: true, model,
-    deepseekConfigured: Boolean(process.env.DEEPSEEK_API_KEY), zhihuConfigured: Boolean(process.env.ZHIHU_ACCESS_SECRET) };
+  if (url.pathname === '/api/status') return { ok: true, model, port,
+    modelConfigured: Boolean(apiKey), zhihuConfigured: Boolean(process.env.ZHIHU_ACCESS_SECRET) };
   if (request.method === 'GET' && url.pathname.startsWith('/api/jobs/')) {
     const job = jobs.get(url.pathname.split('/').pop());
     if (!job) throw problem('任务已过期，请重新发起讨论。', 404);

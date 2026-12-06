@@ -2,6 +2,7 @@ import { generateJson } from './deepseek.mjs';
 import { createCouncil, normalizePosts } from './council.mjs';
 import { extractPosts } from './extraction.mjs';
 import { limitTasks } from './task-pool.mjs';
+import { port } from './config.mjs';
 export function materialKey(item) {
   const url = String(item.sourceUrl || '').split(/[?#]/)[0];
   return item.type === 'comment' ? `comment:${url}:${item.content.trim()}` : `${item.type}:${url}`;
@@ -28,7 +29,7 @@ export async function retrieveCouncil(question, getEvidence, report = () => {}) 
   };
   const search = async (query) => {
     searched.add(query);
-    const url = new URL('http://localhost/api/zhihu/evidence');
+    const url = new URL(`http://127.0.0.1:${port}/api/zhihu/evidence`);
     url.searchParams.set('query', query); url.searchParams.set('count', '10');
     try { return (await getEvidence(url)).items; }
     catch (error) {

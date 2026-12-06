@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import './server/config.mjs';
+import { apiKey as openaiApiKey, model as openaiModel, baseUrl as openaiBaseUrl, port } from './server/config.mjs';
 import { discussionApi } from './server/discussion-api.mjs';
 import { createReadStream, readFileSync } from "node:fs";
 import { access, stat } from "node:fs/promises";
@@ -29,10 +29,6 @@ function loadDotEnv(filePath) {
 }
 
 loadDotEnv(path.join(projectRoot, ".env"));
-const port = Number(process.env.PORT || 4173);
-const openaiApiKey = String(process.env.OPENAI_API_KEY || "").trim();
-const openaiModel = String(process.env.OPENAI_MODEL || "gpt-4o-mini").trim();
-const openaiBaseUrl = String(process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
 const cliPath = process.env.ZHIHU_CLI_PATH || (
   process.platform === "win32"
     ? path.join(process.env.LOCALAPPDATA || "", "ZhihuCLI", "current", "zhihu-cli.exe")

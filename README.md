@@ -134,7 +134,7 @@
 node server.mjs
 ```
 
-浏览器访问 <http://127.0.0.1:4173>。需要Node.js 24与知乎CLI。复制`.env.example`为`.env`，填写知乎密钥、DeepSeek密钥；服务启动时自动加载。模型为`deepseek-flash`，通过`DEEPSEEK_MODEL`与`DEEPSEEK_BASE_URL`配置。可通过`ZHIHU_CLI_PATH`指定CLI路径，通过`PORT`调整端口。密钥只在服务端读取，`.env`已排除Git且禁止HTTP访问。
+浏览器访问 <http://127.0.0.1:4173>。需要 Node.js 24 与知乎 CLI。复制`.env.example`为`.env`，填写 `ZHIHU_ACCESS_SECRET` 以及你自己的 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_MODEL`；服务启动时自动加载。模型接口和知乎实时搜索共用同一个 `PORT`（默认 4173），不需要单独启动搜索服务。密钥只在服务端读取，`.env`已排除 Git 且禁止 HTTP 访问。
 
 聊天、收藏与图谱保存在浏览器。模型任务在本地服务后台运行，页面通过短请求轮询进度。服务端会话暂存内存（最多50个），服务重启后历史仍可查看，但需新建讨论才能再次调用模型。
 
