@@ -88,7 +88,7 @@
   let answerSummaries = {};
   const answerSummaryRequests = new Set();
   const answerSummaryFailures = new Set();
-  let openQuestionDashboards = new Set([currentQuestionId]);
+  let openQuestionDashboards = new Set();
 
   function escapeHtml(value = "") {
     return String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -246,8 +246,7 @@
     try {
       const snapshots = JSON.parse(window.localStorage.getItem(questionSnapshotStorageKey) || "{}");
       if (snapshots && typeof snapshots === "object") questionSnapshots = snapshots;
-      const openIds = JSON.parse(window.localStorage.getItem(questionDashboardStorageKey) || "[]");
-      if (Array.isArray(openIds) && openIds.length) openQuestionDashboards = new Set(openIds);
+      // Dashboards start collapsed on each visit; manual expand/collapse remains available in-session.
     } catch (error) {
       // Local storage can be unavailable when the file is opened directly.
     }
