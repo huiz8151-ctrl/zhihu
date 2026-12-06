@@ -1,4 +1,5 @@
 node_modules
+.render/
 .env
 .env.*
 !.env.example

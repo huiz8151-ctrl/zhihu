@@ -32,7 +32,7 @@ loadDotEnv(path.join(projectRoot, ".env"));
 const cliPath = process.env.ZHIHU_CLI_PATH || (
   process.platform === "win32"
     ? path.join(process.env.LOCALAPPDATA || "", "ZhihuCLI", "current", "zhihu-cli.exe")
-    : "zhihu-cli"
+    : path.join(process.env.ZHIHU_CLI_HOME || path.join(projectRoot, ".render", "zhihu-cli"), "current", "zhihu-cli")
 );
 
 const contentTypes = {
