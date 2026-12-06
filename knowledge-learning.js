@@ -1,6 +1,7 @@
 /* ===== 知识学习：交互逻辑（仓库 + 全页画布） ===== */
 (function () {
   var D = window.KNOWLEDGE_DATA;
+  var graphStyle = window.ZhituGraphStyle;
   var LS_KEY = D.LS_KEY, CW = D.CW, CH = D.CH, COL_GAP = D.COL_GAP, ROW_GAP = D.ROW_GAP, PAD = D.PAD;
   var esc = D.esc, clone = D.clone, formatNow = D.formatNow, truncate = D.truncate;
 
@@ -97,12 +98,12 @@
   function openCanvas(id) {
     lib.activeId = id; state = activeGraph();
     detailId = null; editMode = false; view = "canvas"; seg = "graph"; needFit = true;
-    $("#kgDetail").classList.remove("open");
+    closeDetail();
     save(); render();
   }
   function backWarehouse() {
     view = "warehouse"; detailId = null; editMode = false;
-    $("#kgDetail").classList.remove("open");
+    closeDetail();
     render();
   }
 
@@ -162,7 +163,7 @@
     if (state.id === id) {
       lib.activeId = lib.graphs[0].id; state = activeGraph();
       view = "warehouse"; detailId = null; editMode = false;
-      $("#kgDetail").classList.remove("open");
+      closeDetail();
     }
     save(); render(); toast("已删除图谱");
   }
@@ -196,16 +197,17 @@
     state.nodes.forEach(function (n) {
       (n.deps || []).forEach(function (d) {
         var o = byId(d); if (!o) return;
-        var c = phaseById(o.phase); var color = c ? c.color : "#0f88eb";
+        var c = phaseById(o.phase); var color = graphStyle.hex(c && c.color);
         colors[color] = true;
-        var x1 = o.x + CW, y1 = o.y + CH / 2, x2 = n.x, y2 = n.y + CH / 2, mx = (x1 + x2) / 2;
-        out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="2.5" fill="' + color + '"/>' +
-          '<path d="M ' + x1 + " " + y1 + " C " + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke-width="1.6" stroke="' + color + '" marker-end="url(#ka-' + color.slice(1) + ')"/>';
+        var x1 = o.x + CW + 3, y1 = o.y + CH / 2, x2 = n.x - 8, y2 = n.y + CH / 2;
+        var bend = Math.max(32, Math.min(96, Math.abs(x2 - x1) * .48));
+        out += '<circle cx="' + x1 + '" cy="' + y1 + '" r="3" fill="' + color + '" stroke="white" stroke-width="1.5"/>' +
+          '<path class="kg-link" d="M ' + x1 + " " + y1 + " C " + (x1 + bend) + " " + y1 + ", " + (x2 - bend) + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke-width="2.2" stroke="' + graphStyle.tint(color, .55) + '" marker-end="url(#ka-' + color.slice(1) + ')"/>';
       });
     });
     var defs = '<defs>';
     Object.keys(colors).forEach(function (color) {
-      defs += '<marker id="ka-' + color.slice(1) + '" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + color + '"/></marker>';
+      defs += graphStyle.arrowMarker('ka-' + color.slice(1), color);
     });
     defs += '</defs>';
     return defs + out;
@@ -223,7 +225,7 @@
   }
   function cardHTML(n) {
     var c = phaseById(n.phase); var color = c ? c.color : "#0f88eb"; var pn = c ? c.name : "";
-    return '<div class="kg-node' + (n.done ? " is-done" : "") + '" data-id="' + esc(n.id) + '" style="left:' + n.x + "px;top:" + n.y + "px;border-left:4px solid " + color + '">' +
+    return '<div class="kg-node' + (n.done ? " is-done" : "") + '" data-id="' + esc(n.id) + '" style="' + graphStyle.nodeStyle(color) + 'left:' + n.x + "px;top:" + n.y + "px;border-left:4px solid " + color + '">' +
       '<button class="node-toggle" data-toggle="' + esc(n.id) + '" type="button" title="标记完成/未完成">' + (n.done ? "✓" : "") + "</button>" +
       '<div class="node-phase" style="color:' + color + '">' + esc(pn) + "</div>" +
       '<div class="node-name">' + esc(n.name) + "</div>" +
@@ -284,7 +286,7 @@
       var done = ns.filter(function (n) { return n.done; }).length;
       return '<div class="phase-block"><div class="phase-head"><span class="swatch" style="background:' + ph.color + '"></span><b>' + esc(ph.name) + "</b><small>" + done + " / " + ns.length + " 完成</small></div>" +
         '<div class="phase-nodes">' + ns.map(function (n) {
-          return '<div class="lnode ' + (n.done ? "is-done" : "") + '" style="border-left-color:' + ph.color + '" data-id="' + esc(n.id) + '">' +
+          return '<div class="lnode ' + (n.done ? "is-done" : "") + '" style="' + graphStyle.nodeStyle(ph.color) + 'border-left-color:' + ph.color + '" data-id="' + esc(n.id) + '">' +
             "<small>" + esc(ph.name) + " · " + esc(n.effort) + "h · 难度 " + diffs(n.difficulty) + "</small>" +
             '<div class="lnode-name">' + esc(n.name) + "</div>" +
             "<small>" + esc(n.deliverable || "") + "</small></div>";
@@ -367,8 +369,17 @@
       })
       .catch(function () { /* 服务未启动时静默跳过 */ });
   }
-  function openDetail(id) { detailId = id; editMode = false; renderDetail(); $("#kgDetail").classList.add("open"); enrichResources(id); }
-  function closeDetail() { $("#kgDetail").classList.remove("open"); detailId = null; }
+  function openDetail(id) {
+    detailId = id; editMode = false; renderDetail();
+    $("#kgDetail").classList.add("open");
+    $("#kgDetail").setAttribute("aria-hidden", "false");
+    enrichResources(id);
+  }
+  function closeDetail() {
+    $("#kgDetail").classList.remove("open");
+    $("#kgDetail").setAttribute("aria-hidden", "true");
+    detailId = null; editMode = false;
+  }
   function toggleDone(id) {
     var n = byId(id); if (!n) return;
     n.done = !n.done; touch(); render();
@@ -549,10 +560,13 @@
     state = activeGraph();
     view = "warehouse"; detailId = null; editMode = false;
     seg = "graph";
-    $("#kgDetail").classList.remove("open");
+    closeDetail();
     render();
   }
   window.zhituKnowledge = { refresh: refreshLib };
+  window.addEventListener('zhitu:view', function (event) {
+    if (event.detail !== 'knowledge') closeDetail();
+  });
   var kn = document.querySelector('[data-nav="knowledge"]');
   if (kn) kn.addEventListener("click", refreshLib);
 

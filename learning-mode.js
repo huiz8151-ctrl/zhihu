@@ -19,8 +19,6 @@
     toast._t = setTimeout(function () { t.classList.remove('is-visible'); }, 2200);
   }
 
-  var PHASE_PALETTE = ['#0f88eb', '#00b96b', '#ff9607', '#7c4dff', '#14b8a6', '#e54d8f', '#f79009', '#86b7fe'];
-
   /* ---------- 学习路径：事件 → 节点的生成规则 ---------- */
   function addNode(n) {
     if (!path) return null;
@@ -193,11 +191,12 @@
     var rt = runtime();
     var question = (rt && rt.state && rt.state.council && rt.state.council.session && rt.state.council.session.question) || '学习路径';
     var phaseMap = {}, phases = [];
+    var phaseColors = path.getPhaseColors();
     nodes.forEach(function (n) {
       var p = n.phase || '定位';
       if (!(p in phaseMap)) {
         phaseMap[p] = phases.length;
-        phases.push({ id: 'p' + (phases.length + 1), name: p, order: phases.length + 1, color: PHASE_PALETTE[phases.length % PHASE_PALETTE.length] });
+        phases.push({ id: 'p' + (phases.length + 1), name: p, order: phases.length + 1, color: phaseColors.get(p) });
       }
     });
     var totalEffort = nodes.reduce(function (s, n) { return s + (Number(n.effort) || 0); }, 0);

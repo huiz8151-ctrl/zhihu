@@ -5,14 +5,7 @@
   var NODE_W = 218;
   var NODE_H = 156;
   var V_GAP = 44;
-  var ARROW = 16;
-
-  var PHASE_COLOR = (window.KNOWLEDGE_DATA && window.KNOWLEDGE_DATA.PHASE_COLOR) || {
-    '定位': '#64748b', '基础': '#0f88eb', '机器学习': '#7c5cff',
-    '大模型': '#0891b2', '项目': '#f59e0b', '实战': '#00b96b',
-    '转岗': '#ef4444', '深造': '#e54d8f', '决策': '#14b8a6', '收尾': '#8b9bff'
-  };
-  function colorFor(phase) { return PHASE_COLOR[phase] || '#0f88eb'; }
+  var graphStyle = window.ZhituGraphStyle;
 
   var seq = 0;
   function nextId() { return 'lp-' + (++seq) + '-' + Date.now().toString(36); }
@@ -22,6 +15,12 @@
     var onChange = cfg.onChange || function () {};
 
     var nodes = [];            // 有序数组，每个节点带 x/y（拖拽位置）
+    var phaseColors = new Map();
+    function colorFor(phase) {
+      phase = phase || '定位';
+      if (!phaseColors.has(phase)) phaseColors.set(phase, graphStyle.palette[phaseColors.size % graphStyle.palette.length]);
+      return phaseColors.get(phase);
+    }
     var tx = 24, ty = 24, scale = 1;
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'lp-svg');
@@ -71,7 +70,7 @@
     }
     function nodeHTML(n) {
       var pc = colorFor(n.phase);
-      return '<div class="lp-node' + (n.done ? ' is-done' : '') + (n.__enter ? ' lp-enter' : '') + '" data-id="' + esc(n.id) + '" style="left:' + n.x + 'px;top:' + n.y + 'px;width:' + NODE_W + 'px;border-left:4px solid ' + pc + '">' +
+      return '<div class="lp-node' + (n.done ? ' is-done' : '') + (n.__enter ? ' lp-enter' : '') + '" data-id="' + esc(n.id) + '" style="' + graphStyle.nodeStyle(pc) + 'left:' + n.x + 'px;top:' + n.y + 'px;width:' + NODE_W + 'px;border-left:4px solid ' + pc + '">' +
         '<div class="lp-node-bar"><span class="lp-node-phase" style="background:' + pc + '">' + esc(n.phase || '阶段') + '</span>' +
         '<button class="lp-node-done" data-act="toggle" type="button"><input type="checkbox"' + (n.done ? ' checked' : '') + '>完成</button></div>' +
         '<span class="lp-node-name">' + esc(n.name) + '</span>' +
@@ -89,19 +88,18 @@
           if (!from) return;
           var c = colorFor(from.phase);
           colors[c] = true;
-          var x1 = from.x + NODE_W / 2, y1 = from.y + NODE_H;
-          var x2 = n.x + NODE_W / 2, y2 = n.y;
+          var x1 = from.x + NODE_W / 2, y1 = from.y + NODE_H + 3;
+          var x2 = n.x + NODE_W / 2, y2 = n.y - 8;
           var my = (y1 + y2) / 2;
           var d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
-            ' C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + (y2 - ARROW).toFixed(1);
-          out += '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="2.5" fill="' + c + '"/>' +
-            '<path class="lp-link" d="' + d + '" fill="none" stroke-width="1.6" stroke="' + c + '" marker-end="url(#la-' + c.slice(1) + ')"/>';
+            ' C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+          out += '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="3" fill="' + c + '" stroke="white" stroke-width="1.5"/>' +
+            '<path class="lp-link" d="' + d + '" fill="none" stroke-width="2.2" stroke="' + graphStyle.tint(c, .55) + '" marker-end="url(#la-' + c.slice(1) + ')"/>';
         });
       });
       var defs = '<defs>';
       Object.keys(colors).forEach(function (c) {
-        defs += '<marker id="la-' + c.slice(1) + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
-          '<path d="M0,0 L10,5 L0,10 z" fill="' + c + '"/></marker>';
+        defs += graphStyle.arrowMarker('la-' + c.slice(1), c);
       });
       defs += '</defs>';
       return defs + out;
@@ -161,6 +159,7 @@
     }
     function clearAll() {
       nodes = [];
+      phaseColors.clear();
       render();
       onChange();
     }
@@ -227,6 +226,7 @@
       setNodes: setNodes, addNode: addNode, removeNode: removeNode,
       updateNode: updateNode, toggleDone: toggleDone, clear: clearAll,
       getNodes: function () { return nodes; },
+      getPhaseColors: function () { return new Map(phaseColors); },
       fitView: fitView, zoom: zoom, setStatus: setStatus,
       render: render
     };
