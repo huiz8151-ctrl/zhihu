@@ -426,7 +426,7 @@ await access(cliPath).catch(() => {
   console.warn(`知乎 CLI 不可用：${cliPath}`);
 });
 
-server.listen(port, "127.0.0.1", () => {
+server.listen(port, "0.0.0.0", () => {
   console.log(`知途辩场已启动：http://127.0.0.1:${port}`);
   console.log(`知乎 CLI：${cliPath}`);
 });
