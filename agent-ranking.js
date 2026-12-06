@@ -40,13 +40,13 @@ window.createAgentRanking = (panel, escape, options = {}) => {
     animation?.cancel();
     active = role.id;
     const rows = [...sources].filter((s) => s.addedBy !== 'zhihu' || (s.rank > 0 && s.type !== 'comment')).sort((a, b) => a.addedBy === 'zhihu' ? (a.rank ?? 999) - (b.rank ?? 999) : (b.likes || 0) - (a.likes || 0)).slice(0, 10);
-    panel.innerHTML = `<header class="ranking-popover-header"><div><span>AGENT REFERENCES</span><h2 id="agentRankingTitle">${escape(role.name)}的参考榜单</h2></div><button type="button" data-close-ranking aria-label="收起参考榜单">×</button></header><p class="ranking-role-reason">${escape(role.reason)}</p><div class="ranking-order">${rows.length} 条经验 · ${rows[0]?.addedBy === 'zhihu' ? '按赞同数优先、评论数辅助排序' : '按演示赞同数排序'}</div><div class="ranking-popover-list">${rows.map((source, index) => window.renderReferenceCard(source, index, options.isSaved?.(source.id) || false, escape)).join('')}</div>`;
+    panel.innerHTML = `<header class="ranking-popover-header"><div><span>AGENT REFERENCES</span><h2 id="agentRankingTitle">${escape(role.name)}的参考榜单</h2></div><button type="button" data-close-ranking aria-label="收起参考榜单">×</button></header><div class="ranking-order">${rows.length} 条经验 · ${rows[0]?.addedBy === 'zhihu' ? '按赞同数优先、评论数辅助排序' : '按演示赞同数排序'}</div><div class="ranking-popover-list">${rows.map((source, index) => window.renderReferenceCard(source, index, options.isSaved?.(source.id) || false, escape)).join('')}</div>`;
     const stance = document.createElement('section');
     stance.className = 'ranking-role-stance';
     const label = document.createElement('span');
     label.textContent = '主张观点';
     const claim = document.createElement('p');
-    claim.textContent = role.current_recommendation || role.reason || '该角色暂未形成明确主张';
+    claim.textContent = role.current_recommendation || role.initial_recommendation || '该角色暂未形成明确主张';
     stance.append(label, claim);
     panel.querySelector('.ranking-popover-header').after(stance);
     panel.hidden = false;

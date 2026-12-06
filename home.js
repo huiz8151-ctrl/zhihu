@@ -102,12 +102,7 @@
     const markup = roles.map((role) => {
       const isSpeaking = active === role.id;
       const isThinking = !isSpeaking && thinking === role.id;
-      const statusText = isSpeaking
-        ? '正在发言 ···'
-        : isThinking
-          ? '思考ing · 后台审核准备中'
-          : '';
-      return `<button type="button" class="role-chip ${isSpeaking || isThinking || holding === role.id ? 'is-active-turn' : ''} ${isSpeaking ? 'is-speaking' : ''} ${isThinking ? 'is-thinking' : ''}" data-role="${role.id}" aria-controls="agentRanking" aria-expanded="${ranking.active === role.id}" aria-label="查看${escape(role.name)}参考榜单"><span class="role-avatar role-avatar--kanshan" data-tone="${role.id}">${window.kanshanIP.image(role, isSpeaking ? 'talk' : isThinking ? 'think' : 'idle')}<i class="thinking-badge" aria-hidden="true" ${isThinking ? '' : 'hidden'}>思考ing</i></span><span><strong>${escape(role.name)}</strong><span class="role-description">${escape(role.reason)}</span><small>${statusText}</small></span></button>`;
+      return `<button type="button" class="role-chip ${isSpeaking || isThinking || holding === role.id ? 'is-active-turn' : ''} ${isSpeaking ? 'is-speaking' : ''} ${isThinking ? 'is-thinking' : ''}" data-role="${role.id}" aria-controls="agentRanking" aria-expanded="${ranking.active === role.id}" aria-label="查看${escape(role.name)}参考榜单" title="${escape(role.name)}"><span class="role-avatar role-avatar--kanshan" data-tone="${role.id}">${window.kanshanIP.image(role, isSpeaking ? 'talk' : isThinking ? 'think' : 'idle')}</span><span><strong>${escape(role.name)}</strong></span></button>`;
     }).join('');
     window.kanshanIP.updateStrip($('#roleStrip'), markup);
     $('#roleStrip').querySelectorAll('.role-chip').forEach((node, i) => {
