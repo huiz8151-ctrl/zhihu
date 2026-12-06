@@ -303,12 +303,6 @@
     window.addEventListener("resize", syncBounds);
   }
 
-  document.querySelectorAll("#starterQuestions [data-demo-question]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      showFeedback("已填入示例问题，点击「开启智囊团讨论」即可发起多角色推演");
-    });
-  });
-
   const formEl = document.getElementById("discussionForm");
   if (formEl) {
     formEl.addEventListener("submit", () => {

@@ -385,7 +385,7 @@ async function serveStatic(request, response, pathname) {
   if (segments.some((part) => part.startsWith('.')) || /^(?:\/scratch\/|\/server(?:\/|\.))/.test(pathname)) {
     return sendJson(response, 404, { error: { code: "NOT_FOUND", message: "资源不存在。" } });
   }
-  const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
+  const relativePath = pathname === "/" ? "login.html" : pathname.slice(1);
   const filePath = path.resolve(projectRoot, relativePath);
   if (!filePath.startsWith(`${projectRoot}${path.sep}`)) return sendJson(response, 403, { error: { code: "FORBIDDEN", message: "禁止访问该路径。" } });
   try {
