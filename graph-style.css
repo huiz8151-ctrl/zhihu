@@ -1,0 +1,26 @@
+/* Both canvases use the same soft stage-colored surface. */
+.kg-node,
+.kg-node.is-done,
+.lp-node,
+.kg-list .lnode {
+  background: linear-gradient(90deg, var(--node-tint, #e0f0fc) 0%, var(--node-wash, #f7fbfe) 76%, #fff 100%);
+  border-color: var(--node-border, #d5e8f8);
+  border-left-color: var(--node-accent, #0f88eb);
+  border-radius: 13px;
+  box-shadow: 0 5px 16px #263c5510, 0 1px 3px #263c5508;
+  transition: box-shadow .18s ease, border-color .18s ease;
+}
+.kg-node:hover,
+.lp-node:hover {
+  border-color: var(--node-accent, #0f88eb);
+  box-shadow: 0 9px 24px #263c551a, 0 2px 5px #263c5508;
+}
+.lp-node { box-sizing: border-box; min-height: 156px; }
+.lp-node-done input { accent-color: var(--node-accent, #0f88eb); }
+.node-toggle { background: #ffffffc9; border-color: var(--node-border, #d5e8f8); }
+.lp-node-phase { box-shadow: 0 1px 3px #263c5510; }
+.kg-node .node-meta,
+.kg-node .node-deps,
+.lp-node .lp-node-desc { color: #7b899b; }
+.kg-link,
+.lp-link { stroke-linecap: round; stroke-linejoin: round; }

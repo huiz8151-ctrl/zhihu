@@ -5,26 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="知途辩场：知乎经验驱动的学习决策台。" />
     <title>知途辩场 · 学习决策台</title>
+    <script src="entry-guard.js?v=1205entry"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
+    <link rel="stylesheet" href="styles.css?v=0306" />
+    <link rel="stylesheet" href="home.css?v=1205e" />
+    <link rel="stylesheet" href="perspective-home.css?v=1205e" />
+    <link rel="stylesheet" href="kanshan-stage.css?v=0306" />
+    <link rel="stylesheet" href="agent-console.css?v=0306" />
+    <link rel="stylesheet" href="chat-messages.css?v=1204f" />
+    <link rel="stylesheet" href="knowledge-learning.css?v=1205graph-polish" />
+    <link rel="stylesheet" href="learning-mode.css?v=1205graph-polish" />
+    <link rel="stylesheet" href="mode-theme.css?v=0103" />
+    <link rel="stylesheet" href="chat-history.css?v=1202b" />
+    <link rel="stylesheet" href="compact-layout.css?v=0103" />
+    <link rel="stylesheet" href="learning-purple.css?v=0103" />
+    <link rel="stylesheet" href="chat-actions.css?v=1202c" />
+    <link rel="stylesheet" href="kanshan-ip.css?v=1204f" />
+    <link rel="stylesheet" href="discussion-ui.css?v=1206four-safe" />
+    <link rel="stylesheet" href="graph-style.css?v=1205graph-polish" />
+    <link rel="stylesheet" href="learning-path-layout.css?v=1206overlay" />
+</head>
   <body>
     <div class="app-shell app-shell--sidebar">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-top">
           <a class="brand" href="#home" data-nav="home" aria-label="知途辩场首页"><span class="brand-mark">知</span><span><strong>知途辩场</strong><small>ZHITU / BETA</small></span></a>
-          <button class="sidebar-toggle" id="toggleSidebar" type="button" aria-label="收起侧栏" aria-expanded="true">‹</button>
           <button class="mobile-close" id="closeMenu" type="button" aria-label="关闭导航">×</button>
         </div>
         <div class="sidebar-label">WORKSPACE</div>
         <nav class="sidebar-nav" aria-label="工作台导航">
-          <button class="nav-item is-active" type="button" data-nav="home"><span class="nav-icon"><svg class="nav-svg nav-svg--home" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M999.103969 450.980217 600.03496 32.435355C559.394816-10.188151 492.394773-10.891714 450.867491 30.861655L26.049704 457.992209C-23.655972 507.968481 1.212199 568.281046 71.688022 567.83196L191.983925 567.065422 156.438281 531.756441 156.438281 917.836305C156.438281 976.336883 203.589196 1023.825676 261.911636 1023.825676L389.99329 1023.825676 389.99329 953.206301 261.911636 953.206301C242.721404 953.206301 227.0793 937.452108 227.0793 917.836305L227.0793 531.756441C227.0793 512.167492 211.12822 496.322622 191.533656 496.447477L71.237753 497.214033C66.173938 497.246289 62.895469 496.713148 61.736428 496.22598 63.980271 497.169102 67.084328 499.993735 69.04654 504.752651 70.980045 509.441972 70.786089 513.494624 69.931418 515.610663 70.455361 514.313455 72.463158 511.484602 76.143505 507.784218L500.961291 80.653664C514.458349 67.083127 535.692465 67.306108 548.901395 81.159669L947.970422 499.704531C951.487338 503.393087 953.386928 506.221746 953.891186 507.578027 953.219595 505.771654 953.125848 502.205128 954.837927 498.082651 956.584273 493.877656 959.306191 491.320776 961.229598 490.464427 960.049848 490.989677 956.841363 491.570786 951.877986 491.602406L952.328255 562.22035C1022.230896 561.774919 1047.266224 501.492949 999.103969 450.980217ZM774.238215 1023.825676C832.500577 1023.825676 879.711571 976.292569 879.711571 917.836305L879.711571 527.597754 844.616195 562.906718 952.328255 562.22035 951.877986 491.602406 844.165926 492.288773C824.747205 492.412516 809.070551 508.184576 809.070551 527.597754L809.070551 917.836305C809.070551 937.402462 793.373788 953.206301 774.238215 953.206301L646.156562 953.206301 646.156562 1023.825676 774.238215 1023.825676ZM582.482144 670.786834C582.575273 670.786834 582.632792 1023.982363 582.632792 1023.982363L653.273812 1023.982363 653.273812 670.618548C653.273812 631.73658 621.484606 600.16746 582.482144 600.16746L441.501384 600.16746C402.513769 600.16746 370.709699 631.646628 370.709699 670.618548L441.350736 670.618548C441.350736 670.806978 582.482144 670.786834 582.482144 670.786834ZM441.350736 670.618548 370.709699 670.618548 370.709699 1023.982363 441.350736 1023.982363 441.350736 670.618548Z" fill="currentColor"></path></svg></span><span><strong>主页</strong><small>我的</small></span><b>01</b></button>
-          <button class="nav-item" type="button" data-nav="knowledge"><span class="nav-icon"><svg class="nav-svg nav-svg--knowledge" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M659.000889 418.133333h293.831111a16.327111 16.327111 0 0 0 16.327111-16.355555V107.832889a16.327111 16.327111 0 0 0-16.355555-16.327111h-293.831112a16.327111 16.327111 0 0 0-16.327111 16.327111v106.183111h-155.079111a8.135111 8.135111 0 0 0-8.106666 8.106667v253.155555h-97.962667v-110.279111a16.327111 16.327111 0 0 0-16.327111-16.355555H71.224889a16.327111 16.327111 0 0 0-16.355556 16.355555v293.944889c0 9.016889 7.310222 16.327111 16.355556 16.327111h293.831111a16.327111 16.327111 0 0 0 16.327111-16.327111v-110.307556h97.962667v253.155556c0 4.465778 3.640889 8.106667 8.106666 8.106667h155.079112v106.183111c0 9.016889 7.310222 16.327111 16.355555 16.327111h293.831111a16.327111 16.327111 0 0 0 16.327111-16.327111V622.364444a16.327111 16.327111 0 0 0-16.355555-16.355555H659.000889a16.327111 16.327111 0 0 0-16.355556 16.355555v114.289778h-89.827555v-449.137778h89.827555v114.261334c0 9.045333 7.310222 16.355556 16.355556 16.355555z m61.155555-249.031111h171.406223v171.52h-171.434667v-171.52z m-416.256 428.657778H132.465778V426.382222h171.434666v171.434667z m416.227556 85.845333h171.434667v171.548445h-171.434667v-171.52z" fill="currentColor"></path></svg></span><span><strong>知识学习</strong><small>学习路径</small></span><b>02</b></button>
-          <button class="nav-item" type="button" data-nav="ranking"><span class="nav-icon"><svg class="nav-svg nav-svg--ranking" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M721 531.1h156.9v372.3H721z" fill="currentColor" opacity=".22"></path><path d="M877.9 506.4h-157c-13.7 0-24.7 11.1-24.7 24.7v372.3c0 13.7 11.1 24.7 24.7 24.7h156.9c13.7 0 24.7-11.1 24.7-24.7V531.1c0.1-13.6-11-24.7-24.6-24.7z m-24.8 372.3H745.7V555.9h107.4v322.8z" fill="currentColor"></path><path d="M112 336.7h156.9v566.7H112z" fill="currentColor" opacity=".22"></path><path d="M268.9 312H112c-13.7 0-24.7 11.1-24.7 24.7v566.7c0 13.7 11.1 24.7 24.7 24.7h156.9c13.7 0 24.7-11.1 24.7-24.7V336.7c0-13.6-11-24.7-24.7-24.7z m-24.7 566.7H136.7V361.5h107.4v517.2z" fill="currentColor"></path><path d="M548.3 435.8v442.9H440.8V147.6h107.4v127.8h49.5V122.9c0-13.7-11.1-24.7-24.7-24.7H416.1c-13.7 0-24.7 11.1-24.7 24.7v780.6c0 13.7 11.1 24.7 24.7 24.7H573c13.7 0 24.7-11.1 24.7-24.7V435.8h-49.4z" fill="currentColor"></path><path d="M548.2 275.3a24.8 24.6 0 1 0 49.6 0 24.8 24.6 0 1 0-49.6 0Z" fill="currentColor"></path><path d="M548.2 435.7a24.8 24.6 0 1 0 49.6 0 24.8 24.6 0 1 0-49.6 0Z" fill="currentColor"></path></svg></span><span><strong>我的问题</strong><small>问题经验</small></span><b>04</b></button>
+          <button class="nav-item is-active" type="button" data-nav="home" data-tooltip="首页" aria-label="首页"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg></span></button>
+          <button class="nav-item" type="button" data-nav="knowledge" data-tooltip="知识学习" aria-label="知识学习"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14m0-14C9 4 5 4 3 5v14c3-1 6 0 9 2 3-2 6-3 9-2V5c-2-1-6-1-9 2Z"/></svg></span></button>
+          <button class="nav-item" type="button" data-nav="ranking" data-tooltip="我的问题" aria-label="我的问题"><span class="nav-icon"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="4"/><path d="m7 19-1 3 5-3m-1-10a2 2 0 1 1 3 1.7c-1 .4-1 1-1 1.8m0 2h.01"/></svg></span></button>
         </nav>
         <div class="sidebar-bottom">
+          <button class="agent-console-trigger" id="agentConsoleTrigger" type="button" aria-controls="agentConsoleDrawer" aria-expanded="false" title="打开多 Agent 协同与审核可视化后台">
+            <span class="ac-trigger-icon"><span>Ag</span><i class="ac-live-dot" id="acLiveDot"></i></span>
+            <span class="ac-trigger-body"><strong>多 Agent 后台</strong><small id="acTriggerSub">待命 · 权限与审核监控</small></span>
+            <span class="ac-trigger-badge" id="acTriggerBadge">0</span>
+          </button>
           <div class="sidebar-profile"><span class="profile-avatar">S</span><span><strong>我的学习台</strong><small>本地演示账号</small></span><span class="profile-more">···</span></div>
         </div>
       </aside>
@@ -41,20 +62,100 @@
             <b class="topbar-question-separator" id="topbarQuestionSeparator" hidden>/</b>
             <strong class="topbar-current-question" id="topbarCurrentQuestion" hidden></strong>
           </div>
+          <div class="discussion-actions" id="discussionActions" hidden><span id="discussionStatus" role="status">准备中</span><button type="button" id="showSources" hidden>原文看板 <span id="citationCount">0</span></button><button type="button" id="newDiscussion">＋ 新讨论</button></div>
         </header>
 
         <main class="workspace-main" id="workspaceMain">
-          <section class="view view-home is-visible section-pad" data-view="home" id="home">
-            <div class="view-hero"><div><span class="section-index">01 / MY DESK</span><h1>你好，今天想把<br /><em>哪一步走清楚？</em></h1><p>你的学习路径会随着每一次选择更新。先从一个真实问题开始，剩下的交给观点和证据。</p><div class="hero-actions"><button class="primary-button" type="button" data-jump="knowledge">开始新的推演 <span>→</span></button><span class="micro-note"><span class="status-dot"></span>上次更新于今天</span></div></div><div class="home-orbit"><div class="home-orbit-ring"></div><div class="home-orbit-card"><span>MY PATH / 01</span><strong>AI 应用实践</strong><small>下一步：完成一个 RAG 小项目</small><div class="mini-track"><span class="active"></span><span class="active"></span><span></span><span></span></div></div><div class="orbit-sticker">继续<br /><b>32%</b></div></div></div>
-            <div class="home-grid"><article class="home-card home-card--progress"><div class="card-topline"><span class="card-label">MY CURRENT PATH</span><span class="card-arrow">↗</span></div><h2>AI 入行路径</h2><p>从编程基础到第一个真实项目，正在进行第 2 个阶段。</p><div class="home-progress-row"><strong>32%</strong><span>预计还需 6 周</span></div><div class="large-progress"><span></span></div><button class="text-button" type="button" data-jump="knowledge">继续学习 <span>→</span></button></article><article class="home-card home-card--debate"><div class="card-topline"><span class="card-label">LATEST DEBATE</span><span class="debate-badge">ROUND 03</span></div><h2>先学机器学习，还是直接学大模型？</h2><p>三个 Agent 已经完成观点交锋，等你查看最终结论。</p><div class="mini-agents"><span class="mini-agent mini-agent--yellow">路</span><span class="mini-agent mini-agent--mint">实</span><span class="mini-agent mini-agent--orange">慎</span><span class="mini-agents-label">3 个观点已汇合</span></div><button class="text-button" type="button" data-jump="ranking">查看问题经验 <span>→</span></button></article><article class="home-card home-card--quick"><div class="card-topline"><span class="card-label">QUICK STATS</span></div><div class="quick-stat"><strong>06</strong><span>已完成节点</span></div><div class="quick-stat"><strong>12</strong><span>收藏经验</span></div><div class="quick-stat"><strong>03</strong><span>参与推演</span></div></article></div>
-            <div class="home-section-heading"><div><span class="section-index">RECENT / SAVED</span><h2>最近收藏的经验</h2></div><button class="text-button" type="button" data-jump="ranking">查看排行榜 <span>→</span></button></div><div class="saved-list" id="savedList"></div>
+          <section class="view view-home debate-home is-visible" data-view="home" id="home" data-phase="idle">
+            <div class="perspective-backdrop" id="perspectiveBackdrop" aria-hidden="true">
+              <canvas class="grid-canvas" id="gridCanvas"></canvas>
+              <div class="scene-3d" id="scene3d"><div class="tunnel-room" id="tunnelRoom"></div></div>
+              <div class="vanish-fog"></div>
+            </div>
+            <div class="discussion-layout" id="discussionLayout">
+              <aside class="learning-path-panel" id="learningPathPanel" aria-label="学习路径画布" hidden>
+                <header class="lp-head">
+                  <div><span class="lp-eyebrow">LEARNING PATH</span><strong>学习路径</strong></div>
+                  <div class="lp-head-actions"><button class="lp-btn is-accent" id="lpSaveBtn" type="button">存为图谱</button></div>
+                </header>
+                <div class="lp-status" id="lpStatus">等待开始讨论…</div>
+                <div class="lp-canvas" id="lpCanvas">
+                  <div class="lp-graph" id="lpGraph"></div>
+                  <div class="lp-empty" id="lpEmpty">讨论开始后，这里会实时生成学习路径</div>
+                </div>
+                <div class="lp-toolbar">
+                  <button class="lp-btn" id="lpAddNode" type="button">＋ 节点</button>
+                  <button class="lp-btn" id="lpZoomOut" type="button" aria-label="缩小">−</button>
+                  <button class="lp-btn" id="lpZoomIn" type="button" aria-label="放大">＋</button>
+                  <button class="lp-btn" id="lpFit" type="button">适应</button>
+                </div>
+              </aside>
+              <div class="conversation-column">
+                <div class="role-strip" id="roleStrip" aria-label="参与讨论的角色" hidden></div>
+                <section class="agent-ranking" id="agentRanking" role="dialog" aria-modal="false" aria-labelledby="agentRankingTitle" hidden></section>
+                <div class="welcome-screen" id="welcomeScreen">
+                  <span class="perspective-eyebrow">ZHIHU EXPERIENCE · MULTI-AGENT COUNCIL</span>
+                  <h1>平台经验化身智囊团，专属讨论你的难题</h1>
+                  <p>让不同经验agent当面讨论。听见分歧，也看见每个观点的来处</p>
+                </div>
+                <div class="chat-scroll" id="chatScroll" tabindex="0" aria-label="讨论消息" hidden><div class="chat-messages" id="chatMessages" role="log" aria-label="讨论记录" aria-live="off"></div></div>
+                <button class="jump-latest" id="jumpLatest" type="button" hidden>有新消息 · 回到底部 ↓</button>
+                <div class="composer-area" id="composerArea">
+                  <div class="mode-switch" id="modeSwitch" role="group" aria-label="讨论模式">
+                    <span class="mode-thumb" aria-hidden="true"></span>
+                    <button class="mode-option is-active" type="button" data-mode="daily">日常模式</button>
+                    <button class="mode-option" type="button" data-mode="learning">学习模式</button>
+                  </div>
+                  <div class="mention-options" id="mentionOptions" aria-label="选择追问角色" hidden></div>
+                  <form class="discussion-composer" id="discussionForm">
+                    <div class="kanshan-trio" id="kanshanTrio" aria-label="生活家、学者和宇航员刘看山"></div>
+                    <label class="sr-only" for="discussionInput">你的问题或补充条件</label>
+                    <textarea id="discussionInput" rows="3" maxlength="2000" placeholder="跟我们说说你正在纠结的难题"></textarea>
+                    <div class="composer-bottom"><span id="composerHint">从一个真实的问题开始</span><button type="button" id="mentionRole" hidden aria-expanded="false">@ 追问角色</button><button class="send-question" type="submit" id="sendDiscussion" aria-label="发送问题"><span class="idle-label">开启智囊团讨论 →</span><span class="chat-arrow">↑</span></button></div>
+                  </form>
+                  <div class="starter-questions" id="starterQuestions">
+                    <span>试着聊聊</span>
+                    <button type="button" data-example-mode="daily" data-demo-question="先买房还是先买车？">先买房还是先买车？</button>
+                    <button type="button" data-example-mode="daily" data-demo-question="应届毕业，考研还是考公？">应届毕业，考研还是考公？</button>
+                    <button type="button" data-example-mode="daily" data-demo-question="裸辞还是边工作边找工作？">裸辞还是边工作边找工作？</button>
+                    <button type="button" data-example-mode="daily" data-demo-question="留在大城市发展还是回老家？">留在大城市发展还是回老家？</button>
+                    <button type="button" data-example-mode="learning" data-demo-question="零基础如何转行AI产品经理？" hidden>零基础如何转行AI产品经理？</button>
+                    <button type="button" data-example-mode="learning" data-demo-question="零基础如何入门跨境电商运营？" hidden>零基础如何入门跨境电商运营？</button>
+                  </div>
+                  <div class="live-feedback" id="liveFeedback" role="status" aria-live="polite"></div>
+                  <p class="demo-footnote">知乎经验检索 · 按最终建议组织阵营 · 发布前审核</p>
+                </div>
+              </div>
+              <button class="source-scrim" id="sourceScrim" type="button" aria-label="关闭原文看板" hidden></button>
+              <aside class="source-board" id="sourceBoard" aria-label="原文看板" hidden>
+                <header class="source-board-header"><div><span class="discussion-eyebrow">回到经验本身</span><h2>原文看板 <span id="sourceTotal"></span></h2></div><button type="button" id="closeSources" aria-label="收起原文看板">×</button></header>
+                <div class="source-tabs"><button type="button" class="is-active" data-source-tab="current">当前引用</button><button type="button" data-source-tab="saved">已收藏 <span id="savedSourceCount">0</span></button></div>
+                <div class="source-follow"><span id="followStatus">跟随讨论</span><button type="button" id="togglePin" aria-pressed="false">固定阅读</button></div>
+                <button class="pending-citations" id="pendingCitations" type="button" hidden></button>
+                <div class="source-scroll" id="sourceScroll" tabindex="0" aria-label="引用资料"><div id="sourceContent"></div></div>
+                <button class="resume-follow" id="resumeFollow" type="button" hidden>跟随最新讨论 ↓</button>
+              </aside>
+            </div>
           </section>
 
-          <section class="view section-pad" data-view="knowledge" id="knowledge">
-            <div class="section-heading"><div><span class="section-index">02 / KNOWLEDGE</span><h2>先把问题说清楚，再看见一条可走的路</h2></div><p>不需要写得很专业。越接近真实困惑，结果越有用。</p></div>
-            <div class="question-layout"><form class="question-card" id="questionForm"><label for="questionInput">你的问题</label><textarea id="questionInput" rows="3" placeholder="例如：零基础想进入 AI 行业，应该先学机器学习还是直接学大模型？">零基础想进入 AI 行业，应该先学机器学习还是直接学大模型？</textarea><div class="example-row" aria-label="问题示例"><button type="button" class="example-chip" data-question="转行做 AI 产品经理，我应该先补技术基础还是先做项目？">转行做 AI 产品经理</button><button type="button" class="example-chip" data-question="我每周只有 6 小时，怎么安排大模型入门学习？">每周只有 6 小时</button><button type="button" class="example-chip" data-question="非计算机专业，进入人工智能行业的第一步是什么？">非科班入行</button></div><div class="form-divider"></div><div class="form-row"><div class="field-group"><label for="levelSelect">当前基础</label><select id="levelSelect"><option>零基础</option><option>有编程基础</option><option>已经从业</option></select></div><div class="field-group"><label for="timeSelect">每周投入</label><select id="timeSelect"><option>6 小时以内</option><option>6—12 小时</option><option>12 小时以上</option></select></div></div><div class="field-group goal-field"><label>你更想得到什么结果？</label><div class="goal-options" role="group" aria-label="学习目标"><button type="button" class="goal-option is-selected">建立完整认知</button><button type="button" class="goal-option">做出第一个项目</button><button type="button" class="goal-option">准备转行或面试</button></div></div><button class="primary-button full-button" type="submit">生成我的路径 <span>→</span></button></form><aside class="aside-note"><div class="note-pin">NOTE / 01</div><h3>路径不是标准答案。</h3><p>我们会把“应该怎么学”与“别人怎么走过来”放在一起。你会看到推荐，也会看到分歧。</p><div class="mini-quote"><span>“</span><p>我不想再收藏一堆内容，却不知道下一步该做什么。</p></div></aside></div>
-            <div class="path-summary"><div class="summary-copy"><span class="label-muted">CURRENT JUDGEMENT</span><h3>先补基础，再用项目验证理解</h3><p>你的目标是建立完整认知。建议不要在“机器学习”和“大模型”之间二选一，而是用最小基础快速进入实践。</p></div><div class="summary-stats"><div><strong>8—10</strong><span>周完成第一轮</span></div><div><strong>6</strong><span>个关键节点</span></div><div><strong>3</strong><span>次项目验证</span></div></div></div><div class="path-map" id="pathMap"></div>
-            <div class="section-heading subsection-heading"><div><span class="section-index">EVIDENCE / VOICES</span><h2>路径旁边，放着真实经验</h2></div><p>不是把高赞内容堆给你，而是提炼它们对当前选择的支持与限制。</p></div><div class="evidence-grid" id="evidenceGrid"></div>
+          <section class="view" data-view="knowledge" id="knowledge">
+            <div class="kg-warehouse" id="kgWarehouse">
+              <div class="kg-wh-head">
+                <div class="kg-wh-title"><span class="section-index">02 / KNOWLEDGE</span><h1>我的学习图谱</h1><p>每次智囊团讨论都会生成一张学习图谱，独立保存。点击卡片进入可自由拖拽的画布。</p></div>
+                <div class="kg-wh-tools"><input class="kg-search" id="kgSearch" type="search" placeholder="搜索项目或来源问题…" /><button class="kg-btn" id="kgImportBtn" type="button">导入 JSON</button><button class="kg-btn kg-btn-primary" id="kgNewBtn" type="button">＋ 新建图谱</button></div>
+              </div>
+              <div class="kg-wh-grid" id="kgWhGrid"></div>
+            </div>
+
+            <div class="kg-canvas" id="kgCanvas" hidden>
+              <div class="kg-canvas-bg" aria-hidden="true"></div>
+              <div class="kg-graph" id="kgGraph"></div>
+              <div class="kg-list" id="kgList" style="display:none"></div>
+              <div class="kg-float kg-float-head"><button class="kg-btn kg-btn-ghost small" id="kgBackBtn" type="button">← 返回仓库</button><div class="kg-head-info"><strong id="kgTitle">—</strong><span id="kgMeta"></span></div></div>
+              <div class="kg-float kg-float-actions"><div class="kg-seg"><button type="button" data-seg="graph" class="is-active">图谱</button><button type="button" data-seg="list">列表</button></div><button class="kg-btn kg-btn-primary" id="kgAddBtn" type="button">＋ 节点</button><button class="kg-btn" id="kgExportBtn" type="button">导出</button></div>
+              <div class="kg-float kg-float-zoom"><button class="kg-btn" id="kgZoomOut" type="button" aria-label="缩小">−</button><button class="kg-btn" id="kgZoomIn" type="button" aria-label="放大">＋</button><button class="kg-btn" id="kgFit" type="button">适应</button></div>
+              <div class="kg-float kg-float-legend" id="kgLegend"></div>
+            </div>
           </section>
 
 
@@ -69,7 +170,6 @@
             <div class="question-screen" id="questionDetailScreen" aria-hidden="true">
               <div class="question-source-bar"><div class="source-question"><span class="source-label">当前知乎问题</span><strong id="detailQuestionTitle">零基础进入 AI 行业，应该先学机器学习还是直接学大模型？</strong><small id="detailQuestionSource">知乎问题 · 128 个相关回答</small><small>已整理 <b id="experienceCount">5</b> 条经验</small></div><div class="source-actions"><button class="primary-button compact-button" id="importQuestion" type="button">查找相关回答 <span>↗</span></button></div></div>
               <div class="ranking-hero"><div><span class="section-index">ANSWER LEADERBOARD</span><h2>回答热度排行榜</h2><p>按回答赞同数排序，前三名代表当前问题中最受认可的经验。</p></div><div class="ranking-hero-meta"><strong id="rankingSortLabel">按赞同数降序</strong><span id="rankingSyncLabel">等待同步</span></div></div>
-              <section class="question-summary-panel" id="questionSummaryPanel" aria-label="当前问题数据总结"><div class="question-summary-header"><div><span class="section-index">QUESTION ANALYTICS</span><h3>问题数据总结</h3></div><button type="button" id="toggleQuestionSummary" aria-expanded="true">收起 <span>⌃</span></button></div><div class="question-summary-body"><div class="detail-kpis" aria-label="当前问题数字总结"><article><span>ANSWER VOLUME</span><strong id="detailAnswerTotal">—</strong><small>问题回答量</small></article><article><span>COLLECTED</span><strong id="detailCollectedAnswers">0</strong><small>已收集回答</small></article><article><span>HIGH-VOTE</span><strong id="detailHighVoteAnswers">0</strong><small>高赞回答</small></article><article><span>COMMENTS</span><strong id="detailComments">0</strong><small>精选评论</small></article><article><span>AVG UPVOTES</span><strong id="detailAvgLikes">—</strong><small>回答平均赞同</small></article><article><span>TOP ANSWER</span><strong id="detailTopLikes">—</strong><small>最高赞同</small></article><article><span>WEEKLY LIKES</span><strong id="detailLikesGrowth">—</strong><small>本周新增赞同</small></article><article><span>GROWTH RATE</span><strong id="detailGrowthRate">—</strong><small>每周点赞增长率</small></article></div><div class="question-summary-charts"><section class="detail-chart-card"><div class="detail-card-heading"><strong>回答量趋势</strong><small>同步快照</small></div><div id="detailTrendChart"></div></section><section class="detail-chart-card"><div class="detail-card-heading"><strong>内容结构</strong><small>当前问题</small></div><div class="detail-mix" id="detailBreakdown"></div></section><section class="detail-source-note"><span>DATA NOTE</span><p>回答赞同数来自知乎返回字段；精选评论暂不提供点赞数，因此只统计评论条数。</p></section></div></div></section>
               <div class="ranking-toolbar"><div class="ranking-tabs"><button class="ranking-tab is-active" type="button" data-rank-filter="all">全部</button><button class="ranking-tab" type="button" data-rank-filter="answer">高赞回答</button><button class="ranking-tab" type="button" data-rank-filter="comment">精选评论</button><button class="ranking-tab" type="button" data-rank-filter="manual">手动添加</button></div><button class="add-evidence-button" id="openEvidenceModal" type="button">＋ 手动添加经验</button></div>
               <div class="ranking-layout detail-workspace"><div class="ranking-list" id="rankingList"></div></div>
               <div class="data-notice" id="dataNotice"><span>ⓘ</span>回答与精选评论会按当前问题单独收集，点击“查找相关回答”同步知乎资料。</div>
@@ -80,7 +180,16 @@
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="modal-backdrop" id="questionSearchModal" aria-hidden="true"><div class="question-search-modal" role="dialog" aria-modal="true" aria-labelledby="questionSearchTitle"><div class="modal-header"><div><span class="section-index">NEW QUESTION</span><h2 id="questionSearchTitle">添加一个想解决的问题</h2></div><button class="modal-close" id="closeQuestionSearch" type="button" aria-label="关闭">×</button></div><p class="modal-intro">输入你的真实困惑，先匹配已有知乎问题；如果没有合适结果，也可以直接创建。</p><form id="questionSearchForm"><div class="modal-field"><label for="questionSearchInput">你的问题</label><textarea id="questionSearchInput" rows="3" placeholder="例如：非科班转行做 AI 产品经理，应该先补基础还是先做项目？" required></textarea></div><div class="question-search-actions"><button class="primary-button" type="submit">查找相关问题 <span>→</span></button><button class="secondary-button" id="createQuestionFromInput" type="button">直接创建这个问题</button></div></form><div class="question-search-result-head"><span class="source-label">MATCHED QUESTIONS</span><span id="questionSearchStatus">输入问题后开始搜索</span></div><div class="question-search-results" id="questionSearchResults"></div><div class="modal-footer"><button class="secondary-button" id="cancelQuestionSearch" type="button">取消</button></div></div></div>
+    <aside class="kg-detail" id="kgDetail" aria-hidden="true"><div class="kg-detail-head"><strong>节点详情</strong><button type="button" id="kgDetailClose" aria-label="关闭">×</button></div><div class="kg-detail-body" id="kgDetailBody"></div></aside>
+    <div class="kg-overlay" id="kgOverlay" aria-hidden="true"><div class="kg-modal" id="kgModal"></div></div>
+    <input type="file" id="kgImportFile" accept="application/json,.json" hidden />
     <div class="modal-backdrop" id="evidenceModal" aria-hidden="true"><div class="evidence-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><span class="section-index">MANUAL EVIDENCE</span><h2 id="modalTitle">添加一条经验</h2></div><button class="modal-close" id="closeEvidenceModal" type="button" aria-label="关闭">×</button></div><p class="modal-intro">把你认为值得讨论的观点补充进当前问题的经验池。</p><form id="evidenceForm"><div class="modal-field"><label for="manualContent">内容</label><textarea id="manualContent" rows="4" placeholder="例如：我建议先做一个小项目，再根据遇到的问题补齐基础。" required></textarea></div><div class="modal-form-row"><div class="modal-field"><label for="manualType">内容类型</label><select id="manualType"><option value="manual">个人经验</option><option value="comment">评论</option><option value="answer">回答</option></select></div><div class="modal-field"><label for="manualStance">观点方向</label><select id="manualStance"><option value="support">支持基础</option><option value="practice">支持实践</option><option value="parallel">基础与实践并行</option><option value="neutral">中立观察</option></select></div></div><div class="modal-field"><label for="manualSource">来源链接 <small>可选</small></label><input id="manualSource" type="url" placeholder="https://www.zhihu.com/..." /></div><div class="modal-footer"><button class="secondary-button" id="cancelEvidence" type="button">取消</button><button class="primary-button" type="submit">保存到当前问题 <span>→</span></button></div></form></div></div>
-    <script src="data/demo-data.js"></script><script src="app.js"></script>
+    <div class="ac-scrim" id="agentConsoleScrim" hidden></div>
+    <aside class="ac-drawer" id="agentConsoleDrawer" role="dialog" aria-modal="false" aria-labelledby="acDrawerTitle" hidden></aside>
+    <script src="data/kanshan-ip.js?v=1206names"></script><script src="kanshan-ip.js?v=1206names"></script>
+    <script src="data/demo-data.js?v=0306"></script><script src="data/agent-data.js?v=0306"></script><script src="data/kanshan-mask.js?v=0306"></script><script src="data/perspective-posts.js?v=0306"></script><script src="question-collections.js?v=1205h"></script><script src="app.js?v=1205h"></script><script src="reference-cards.js?v=1205h"></script><script src="agent-ranking.js?v=1206names"></script><script src="discussion-facts.js?v=1205audit"></script><script src="multi-agent-engine.js?v=1205plainquestion"></script><script src="host-response.js?v=1205choices"></script><script src="live-settlement.js?v=1205publicreview"></script><script src="live-agent-runtime.js?v=1205audit"></script><script src="kanshan-stage.js?v=1205g"></script><script src="answer-card.js?v=1205choices"></script><script src="discussion-progress.js?v=1205h"></script><script src="home.js?v=1206names"></script><script src="agent-console.js?v=1205audit"></script><script src="perspective-tunnel.js?v=1204ip"></script><script src="graph-style.js?v=1205graph-polish"></script><script src="knowledge-data.js?v=0310"></script><script src="knowledge-learning.js?v=1205graph-polish"></script><script src="learning-path.js?v=1205graph-polish"></script><script src="learning-live.js?v=1205choices"></script><script src="learning-mode.js?v=1205graph-polish"></script>
+    <script src="chat-history-store.js?v=1205audit"></script>
+    <script src="chat-history.js?v=1205i"></script>
+    <script src="chat-actions.js?v=1202c"></script>
   </body>
 </html>

@@ -1,0 +1,36 @@
+/* Keep all columns fixed while history overlays the learning path. */
+.app-shell:has(#home.is-visible .learning-path-panel:not([hidden])) .main-shell {
+  margin-left: 60px;
+}
+.app-shell:has(#home.is-visible .learning-path-panel:not([hidden])) .topbar--workspace {
+  left: 60px;
+}
+.discussion-layout:has(> .learning-path-panel:not([hidden])) {
+  --path-base: clamp(280px, 24vw, 340px);
+  --source-width: 0px;
+  --layout-width: calc(100vw - 60px);
+  --chat-width: min(820px, calc(var(--layout-width) - var(--path-base) - var(--source-width)));
+  --outer-gap: max(0px, calc((var(--layout-width) - var(--path-base) - var(--source-width) - 820px) / 2));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--chat-width) var(--source-width);
+  grid-template-rows: minmax(0, 1fr);
+  padding-left: 0;
+  padding-right: var(--outer-gap);
+  box-sizing: border-box;
+}
+.discussion-layout:has(> .learning-path-panel:not([hidden])):has(> .source-board:not([hidden])) {
+  --source-width: clamp(280px, 26vw, 390px);
+}
+.discussion-layout > .learning-path-panel:not([hidden]) {
+  grid-column: 1; grid-row: 1; width: 100%; height: 100%;
+  min-width: 0; overflow: hidden;
+}
+.discussion-layout:has(> .learning-path-panel:not([hidden])) > .conversation-column {
+  grid-column: 2; grid-row: 1;
+}
+.discussion-layout:has(> .learning-path-panel:not([hidden])) > .source-board {
+  grid-column: 3; grid-row: 1;
+}
+@media (max-width: 980px) {
+  .discussion-layout:has(> .learning-path-panel:not([hidden])) { --path-base: 240px; }
+}

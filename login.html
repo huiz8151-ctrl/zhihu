@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="知途辩场：从知乎经验中整理不同观点，帮助你把问题想清楚。" />
+    <title>登录 · 知途辩场</title>
+    <link rel="stylesheet" href="login.css" />
+    <script src="login.js" defer></script>
+  </head>
+  <body class="login-page">
+    <main class="login-layout">
+      <section class="story-panel" aria-labelledby="storyTitle">
+        <svg class="story-divider" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M52 0 C72 9 91 15 97 24 C101 32 96 39 87 43 C70 52 35 39 20 43 C5 48 9 53 24 59 C40 65 42 70 28 77 C12 83 1 87 2 92 C3 96 18 99 46 100 L100 100 L100 0 Z" />
+        </svg>
+        <a class="brand" href="index.html" aria-label="知途辩场">
+          <span class="brand-mark">知</span>
+          <span><strong>知途辩场</strong></span>
+        </a>
+
+        <div class="story-content">
+          <div class="story-copy">
+            <h1 id="storyTitle"><span class="story-title-line">平台经验化身智囊团，</span><span class="story-title-line">专属讨论</span><span class="story-title-line story-title-line--typing"><em class="typing-text" data-text="你的难题" aria-hidden="true">你的难题</em><span class="typing-text__accessible">你的难题</span></span></h1>
+          </div>
+          <div class="mascot-stage" role="group" aria-label="参与讨论的多视角角色">
+            <picture class="role-figure role-figure--engineer">
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/kanshan/engineer/idle.png" />
+              <img src="assets/kanshan/engineer/idle.png" data-idle="assets/kanshan/engineer/idle.png" data-greet="assets/kanshan/engineer/greet.gif" alt="工程师刘看山" />
+            </picture>
+            <picture class="role-figure role-figure--life">
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/kanshan/life/idle.png" />
+              <img src="assets/kanshan/life/idle.png" data-idle="assets/kanshan/life/idle.png" data-greet="assets/kanshan/life/greet.gif" alt="生活家刘看山" />
+            </picture>
+            <picture class="role-figure role-figure--astronaut">
+              <source media="(prefers-reduced-motion: reduce)" srcset="assets/kanshan/astronaut/idle.png" />
+              <img src="assets/kanshan/astronaut/idle.png" data-idle="assets/kanshan/astronaut/idle.png" data-greet="assets/kanshan/astronaut/greet.gif" alt="宇航员刘看山" />
+            </picture>
+          </div>
+        </div>
+
+        <div class="feature-strip" aria-label="产品特点">
+          <div><strong>多视角</strong><span>整理不同经验</span></div>
+          <div><strong>可回溯</strong><span>保留原文来源</span></div>
+          <div><strong>可沉淀</strong><span>保存问题与路径</span></div>
+        </div>
+      </section>
+
+      <section class="login-panel" aria-labelledby="loginTitle">
+        <div class="login-card-wrap">
+          <div class="login-card">
+          <h2 id="loginTitle">欢迎回来</h2>
+          <p class="login-intro">登录后继续你的问题与讨论</p>
+
+          <form id="loginForm" novalidate>
+            <label class="field-label" for="loginEmail">邮箱地址</label>
+            <input class="text-input" id="loginEmail" name="email" type="email" autocomplete="email" placeholder="请输入邮箱地址" required />
+
+            <div class="password-heading">
+              <label class="field-label" for="loginPassword">密码</label>
+              <button class="text-link" id="forgotPassword" type="button">忘记密码？</button>
+            </div>
+            <div class="password-wrap">
+              <input class="text-input" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+              <button class="password-toggle" id="togglePassword" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+            </div>
+
+            <label class="remember-row"><input type="checkbox" name="remember" /><span>保持登录状态</span></label>
+            <button class="login-submit" type="submit">登录</button>
+            <p class="form-message" id="formMessage" role="status" aria-live="polite" hidden></p>
+          </form>
+
+          <div class="divider"><span>或使用以下方式体验</span></div>
+          <a class="guest-button" href="index.html">先体验一下 <span>Continue as Guest</span></a>
+          <p class="register-row">还没有账号？ <button class="text-link" id="registerLink" type="button">立即注册</button></p>
+          <p class="local-note"><span aria-hidden="true">ⓘ</span> 当前版本暂不支持账号登录；访客体验数据保存在此浏览器中。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
